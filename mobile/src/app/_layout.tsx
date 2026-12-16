@@ -3,7 +3,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthScreen } from '@/components/AuthScreen';
 import { Celebration } from '@/components/Celebration';
+import { AuthProvider, useAuth } from '@/lib/auth';
 import { isWeb } from '@/lib/platform';
 import { StoreProvider, useStore } from '@/lib/store';
 import { colors } from '@/lib/theme';
@@ -23,6 +25,17 @@ function App() {
   );
 }
 
+function Gate() {
+  const { ready, session } = useAuth();
+  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  if (!session) return <AuthScreen />;
+  return (
+    <StoreProvider key={session.user.id} userId={session.user.id}>
+      <App />
+    </StoreProvider>
+  );
+}
+
 export default function RootLayout() {
   useEffect(() => {
     if (isWeb && 'serviceWorker' in navigator && !__DEV__) {
@@ -32,9 +45,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider style={{ backgroundColor: colors.bg }}>
       <StatusBar style="light" />
-      <StoreProvider>
-        <App />
-      </StoreProvider>
+      <AuthProvider>
+        <Gate />
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }

@@ -5,15 +5,16 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { WeekChart } from '@/components/charts';
 import { Button, Card, Empty, Screen, SectionTitle, Stat, WorkoutRow, s } from '@/components/ui';
 import { focusIcon } from '@/components/library';
+import { useAuth } from '@/lib/auth';
 import { planSets, suggestedPlans } from '@/lib/library';
 import { confirm } from '@/lib/platform';
 import { startingSets, useStartWorkout, useStore } from '@/lib/store';
 import { DAY, fmt, localISODate, parseDate, weekDays, weekStart, weekStreak, type Workout } from '@/lib/stats';
 import { colors, mono } from '@/lib/theme';
 
-function greeting(workouts: Workout[], weekCount: number) {
+function greeting(workouts: Workout[], weekCount: number, name: string) {
   const hour = new Date().getHours();
-  const part = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const part = `${hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}${name ? `, ${name}` : ''}`;
   if (!workouts.length) return `${part}. Your first session is the hardest — let's go.`;
   const daysSince = Math.round((parseDate(localISODate()).getTime() - parseDate(workouts[0].performedOn).getTime()) / DAY);
   if (daysSince === 0) return `${part}. You trained today — nice work.`;
@@ -31,6 +32,7 @@ function elapsed(ms: number) {
 export default function Overview() {
   const { workouts, snapshot, live, deleteWorkout, settings } = useStore();
   const startWorkout = useStartWorkout();
+  const { name } = useAuth();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!live) return;
@@ -52,7 +54,7 @@ export default function Overview() {
   return (
     <Screen
       title="RepWise"
-      subtitle={greeting(workouts, thisWeek.length)}
+      subtitle={greeting(workouts, thisWeek.length, name)}
       right={
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Pressable onPress={() => router.push('/settings')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings"

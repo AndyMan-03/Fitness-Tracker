@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Button, Card, Chip, Screen, SectionTitle } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
 import { importHealthExport } from '@/lib/health';
 import { confirm, isWeb, pickFile, shareOrDownload } from '@/lib/platform';
-import { useStore } from '@/lib/store';
+import { LIVE_KEY, useStore } from '@/lib/store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { localISODate } from '@/lib/stats';
 import { colors } from '@/lib/theme';
 
@@ -11,7 +13,18 @@ const p = { color: colors.muted, fontSize: 14, lineHeight: 21 } as const;
 const step = { color: colors.text, fontSize: 14, lineHeight: 22 } as const;
 
 export default function Settings() {
-  const { workouts, settings, updateSettings, importWorkouts, removeHealthWorkouts, restoreBackup, celebrate } = useStore();
+  const { workouts, settings, updateSettings, importWorkouts, removeHealthWorkouts, restoreBackup, celebrate, syncState, pendingCount, live } = useStore();
+  const { session, name, signOut } = useAuth();
+  const syncText = syncState === 'synced' ? 'All workouts saved to your account.'
+    : syncState === 'syncing' ? 'Syncing…'
+    : `Offline${pendingCount ? ` · ${pendingCount} ${pendingCount === 1 ? 'change' : 'changes'} will sync when you're back online` : ''}.`;
+
+  const logOut = async () => {
+    const warning = pendingCount ? `${pendingCount} unsynced ${pendingCount === 1 ? 'change' : 'changes'} will stay on this phone until you sign in again.` : 'Your workouts stay saved in your account.';
+    if (!(await confirm('Sign out?', `${live ? 'Your workout in progress will be discarded. ' : ''}${warning}`, 'Sign out'))) return;
+    await AsyncStorage.removeItem(LIVE_KEY);
+    await signOut();
+  };
   const [progress, setProgress] = useState<number | null>(null);
   const healthCount = workouts.filter((w) => w.source === 'health').length;
 
@@ -37,7 +50,7 @@ export default function Settings() {
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      if (!(await confirm('Restore backup?', 'This replaces every workout on this phone with the ones in the backup.', 'Restore'))) return;
+      if (!(await confirm('Restore backup?', 'This replaces every workout in your account with the ones in the backup.', 'Restore'))) return;
       const n = restoreBackup(data);
       celebrate(`Restored ${n} workouts.`);
     } catch (e) {
@@ -47,6 +60,16 @@ export default function Settings() {
 
   return (
     <Screen back title="Settings">
+      <SectionTitle>Account</SectionTitle>
+      <Card style={{ gap: 10 }}>
+        <View>
+          <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700' }}>{name}</Text>
+          <Text style={p}>{session?.user.email}</Text>
+        </View>
+        <Text style={{ color: syncState === 'offline' ? colors.muted : colors.lime, fontSize: 13 }}>{syncText}</Text>
+        <Button label="Sign out" icon="log-out-outline" variant="ghost" onPress={logOut} />
+      </Card>
+
       <SectionTitle>Apple Health</SectionTitle>
       <Card style={{ gap: 12 }}>
         <Text style={p}>Bring in workouts from your Apple Watch and other apps. Run it again any time — workouts already imported are skipped.</Text>
@@ -82,14 +105,14 @@ export default function Settings() {
 
       <SectionTitle>Backup</SectionTitle>
       <Card style={{ gap: 10 }}>
-        <Text style={p}>Your workouts live only on this phone. Save a backup to Files or iCloud Drive now and then so you never lose them.</Text>
+        <Text style={p}>Your workouts are saved to your account. You can also save a copy to Files or iCloud Drive.</Text>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Button label="Save backup" icon="download-outline" variant="ghost" onPress={backup} style={{ flex: 1 }} />
           <Button label="Restore" icon="cloud-upload-outline" variant="ghost" onPress={restore} style={{ flex: 1 }} />
         </View>
       </Card>
 
-      <Text style={{ color: colors.dim, fontSize: 12, textAlign: 'center', marginTop: 8 }}>RepWise · {workouts.length} workouts on this device</Text>
+      <Text style={{ color: colors.dim, fontSize: 12, textAlign: 'center', marginTop: 8 }}>RepWise · {workouts.length} workouts</Text>
     </Screen>
   );
 }
