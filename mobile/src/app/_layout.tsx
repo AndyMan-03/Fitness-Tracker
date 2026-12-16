@@ -39,7 +39,15 @@ function Gate() {
 export default function RootLayout() {
   useEffect(() => {
     if (isWeb && 'serviceWorker' in navigator && !__DEV__) {
-      navigator.serviceWorker.register(`${process.env.EXPO_BASE_URL ?? ''}/sw.js`).catch(() => {});
+      const sw = navigator.serviceWorker;
+      // Reload once a newly deployed version takes over, so the home-screen app never stays stale.
+      const hadController = Boolean(sw.controller);
+      sw.addEventListener('controllerchange', () => { if (hadController) window.location.reload(); });
+      sw.register(`${process.env.EXPO_BASE_URL ?? ''}/sw.js`, { updateViaCache: 'none' }).then((reg) => {
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') reg.update().catch(() => {});
+        });
+      }).catch(() => {});
     }
   }, []);
   return (

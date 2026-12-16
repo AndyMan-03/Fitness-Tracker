@@ -16,7 +16,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((res) => { caches.open(CACHE).then((c) => c.put(scope, res.clone())); return res; })
         .catch(() => caches.match(scope)),
     );
