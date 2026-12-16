@@ -37,5 +37,16 @@
   "split_squat": "Split_Squats",
   "step_up": "Dumbbell_Step_Ups",
   "superman": "Superman",
-  "triceps_kickback": "Tricep_Dumbbell_Kickback"
+  "triceps_kickback": "Tricep_Dumbbell_Kickback",
+  "bird_dog": "Rear_Leg_Raises",
+  "wall_sit": "Sit_Squats",
+  "bear_crawl": "Hip_Circles_prone",
+  "high_knees": "Fast_Skipping",
+  "pike_push_up": "Handstand_Push-Ups",
+  "knee_push_up": "Pushups",
+  "scapular_push_up": "Isometric_Wipers",
+  "band_row": "Seated_Cable_Rows",
+  "hip_abduction": "Side_Leg_Raises",
+  "jumping_jack": "Star_Jump",
+  "burpee_stepback": "Plank"
 }

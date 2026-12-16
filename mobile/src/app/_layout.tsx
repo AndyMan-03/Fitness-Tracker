@@ -26,11 +26,12 @@ function App() {
 }
 
 function Gate() {
-  const { ready, session } = useAuth();
+  const { ready, session, guest } = useAuth();
   if (!ready) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
-  if (!session) return <AuthScreen />;
+  if (!session && !guest) return <AuthScreen />;
+  const userId = session?.user.id ?? null;
   return (
-    <StoreProvider key={session.user.id} userId={session.user.id}>
+    <StoreProvider key={userId ?? 'guest'} userId={userId}>
       <App />
     </StoreProvider>
   );

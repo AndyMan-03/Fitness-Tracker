@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import { InstallPrompt } from '@/components/InstallPrompt';
 import { Button, Card, Chip, Field, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabaseConfigured } from '@/lib/supabase';
 import { colors } from '@/lib/theme';
 
 export function AuthScreen() {
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, startGuest } = useAuth();
   const [mode, setMode] = useState<'in' | 'up'>('in');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -48,6 +49,9 @@ export function AuthScreen() {
         <Button label={busy ? 'One moment…' : mode === 'in' ? 'Sign in' : 'Create account'} icon={mode === 'in' ? 'log-in-outline' : 'person-add-outline'} onPress={submit} disabled={busy || !supabaseConfigured} />
         {!supabaseConfigured ? <Text style={{ color: colors.danger, fontSize: 13 }}>Accounts are not set up in this build.</Text> : null}
       </Card>
+      <Button label="Continue as guest" icon="eye-outline" variant="ghost" onPress={startGuest} />
+      <Text style={{ color: colors.dim, fontSize: 13, textAlign: 'center', marginTop: -6 }}>Try the app without an account. Workouts stay on this phone until you sign up.</Text>
+      <InstallPrompt />
     </Screen>
   );
 }

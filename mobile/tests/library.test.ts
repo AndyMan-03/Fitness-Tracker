@@ -13,7 +13,7 @@ test('every plan block points at a library exercise with an image', () => {
   assert.equal(EXERCISES.length, 99);
   assert.equal(new Set(EXERCISES.map((e) => e.id)).size, EXERCISES.length);
   for (const plan of PLANS) for (const b of plan.blocks) assert.ok(exerciseById(b.exerciseId)?.image.startsWith('library/'));
-  for (const e of EXERCISES.filter((x) => x.image.startsWith('library/photos/'))) assert.ok(PHOTO_IDS.has(e.id), e.id);
+  for (const e of EXERCISES) assert.ok(PHOTO_IDS.has(e.id), `${e.id} has no photo`);
 });
 
 test('targets parse to a starting rep count', () => {

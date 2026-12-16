@@ -84,3 +84,31 @@ export async function shareOrDownload(filename: string, text: string, type: stri
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+let installEvent: InstallEvent | null = null;
+if (isWeb && typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e as InstallEvent; });
+}
+
+/** True when the web app runs from the Home Screen rather than in a browser tab. */
+export function isInstalled(): boolean {
+  if (!isWeb || typeof window === 'undefined') return true;
+  return Boolean((navigator as Navigator & { standalone?: boolean }).standalone) || window.matchMedia('(display-mode: standalone)').matches;
+}
+
+export function installPlatform(): 'ios-safari' | 'ios-other' | 'other' {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (!ios) return 'other';
+  return /CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|Line\//.test(ua) ? 'ios-other' : 'ios-safari';
+}
+
+/** Shows the browser's own install prompt where one exists (Chrome, Edge, Android). Returns false if there isn't one. */
+export async function promptInstall(): Promise<boolean> {
+  if (!installEvent) return false;
+  const e = installEvent;
+  installEvent = null;
+  await e.prompt();
+  return true;
+}

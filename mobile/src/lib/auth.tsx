@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
@@ -5,11 +6,17 @@ import { supabase } from './supabase';
 type Auth = {
   ready: boolean;
   session: Session | null;
+  /** Using the app without an account; workouts stay on this device only. */
+  guest: boolean;
   name: string;
+  startGuest: () => void;
+  endGuest: () => void;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (name: string, email: string, password: string) => Promise<'signed-in' | 'confirm-email'>;
   signOut: () => Promise<void>;
 };
+
+const GUEST_KEY = 'repwise.guest';
 
 const AuthContext = createContext<Auth | null>(null);
 
@@ -22,16 +29,27 @@ const friendly = (message: string) =>
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
+  const [guest, setGuest] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    Promise.all([supabase.auth.getSession(), AsyncStorage.getItem(GUEST_KEY)]).then(([{ data }, g]) => {
+      setSession(data.session);
+      setGuest(!data.session && g === '1');
+      setReady(true);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
+      if (next) { setGuest(false); AsyncStorage.removeItem(GUEST_KEY); }
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
   const value = useMemo<Auth>(() => ({
     ready,
     session,
+    guest,
+    startGuest() { setGuest(true); AsyncStorage.setItem(GUEST_KEY, '1'); },
+    endGuest() { setGuest(false); AsyncStorage.removeItem(GUEST_KEY); },
     name: (session?.user.user_metadata?.name as string | undefined)?.trim() || session?.user.email?.split('@')[0] || '',
     async signIn(email, password) {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -45,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async signOut() {
       await supabase.auth.signOut({ scope: 'local' });
     },
-  }), [ready, session]);
+  }), [ready, session, guest]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

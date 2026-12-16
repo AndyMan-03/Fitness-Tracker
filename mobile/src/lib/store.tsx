@@ -7,7 +7,7 @@ import { ACHIEVEMENTS, fmt, lastSetFor, newestFirst, progressSnapshot, type Work
 import { supabase } from './supabase';
 import { changedIds, chunks, mergeRemote, rowsFor, type RemoteRow } from './sync';
 
-/** Pre-account installs kept everything under these keys; the first account to sign in on the device adopts them. */
+/** Pre-account installs and guest mode keep everything under these keys; the first account to sign in on the device adopts them. */
 const LEGACY = { workouts: 'repwise.workouts', settings: 'repwise.settings' };
 export const LIVE_KEY = 'repwise.live';
 const keysFor = (userId: string) => ({
@@ -15,8 +15,9 @@ const keysFor = (userId: string) => ({
   settings: `repwise.${userId}.settings`,
   pending: `repwise.${userId}.pending`,
 });
+const GUEST_KEYS = { ...LEGACY, pending: 'repwise.guest.pending' };
 
-export type SyncState = 'syncing' | 'synced' | 'offline';
+export type SyncState = 'syncing' | 'synced' | 'offline' | 'guest';
 
 export type Unit = 'lb' | 'kg';
 export type Settings = { unit: Unit; restDefault: number; lastHealthImport: string | null };
@@ -31,14 +32,15 @@ const DEFAULT_SETTINGS: Settings = { unit: 'lb', restDefault: 90, lastHealthImpo
 
 export const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
-function useStoreValue(userId: string) {
-  const KEYS = useMemo(() => keysFor(userId), [userId]);
+/** `userId` is null in guest mode: workouts stay on this device and nothing syncs. */
+function useStoreValue(userId: string | null) {
+  const KEYS = useMemo(() => (userId ? keysFor(userId) : GUEST_KEYS), [userId]);
   const [loaded, setLoaded] = useState(false);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [live, setLiveState] = useState<Live | null>(null);
   const [celebration, setCelebration] = useState<Celebration | null>(null);
-  const [syncState, setSyncState] = useState<SyncState>('syncing');
+  const [syncState, setSyncState] = useState<SyncState>(userId ? 'syncing' : 'guest');
   const [pendingCount, setPendingCount] = useState(0);
   const workoutsRef = useRef(workouts);
   /** Workout ids with local changes not yet on the server, mapped to the edit generation that last touched them. */
@@ -61,7 +63,7 @@ function useStoreValue(userId: string) {
 
   /** Sends unsent changes to the server. Edits made while a send is in flight stay pending for the next one. */
   const flush = useCallback(async () => {
-    if (flushing.current) return;
+    if (!userId || flushing.current) return;
     flushing.current = true;
     try {
       while (pendingRef.current.size) {
@@ -87,6 +89,7 @@ function useStoreValue(userId: string) {
 
   /** Pushes local changes, then pulls everything from the server and merges it in. */
   const sync = useCallback(async () => {
+    if (!userId) return;
     await flush();
     if (pendingRef.current.size) return;
     setSyncState('syncing');
@@ -99,19 +102,19 @@ function useStoreValue(userId: string) {
     }
     storeLocal(mergeRemote(workoutsRef.current, rows, new Set(pendingRef.current.keys())));
     setSyncState('synced');
-  }, [flush, storeLocal]);
+  }, [flush, storeLocal, userId]);
 
   const persistWorkouts = useCallback((next: Workout[]) => {
     const ids = changedIds(workoutsRef.current, next);
     const sorted = storeLocal(next);
-    if (ids.length) {
+    if (ids.length && userId) {
       const gen = ++generation.current;
       for (const id of ids) pendingRef.current.set(id, gen);
       savePending();
       flush();
     }
     return sorted;
-  }, [flush, savePending, storeLocal]);
+  }, [flush, savePending, storeLocal, userId]);
 
   useEffect(() => {
     (async () => {
@@ -120,7 +123,7 @@ function useStoreValue(userId: string) {
       ]);
       let local: Workout[] = w ? JSON.parse(w) : [];
       const pending: string[] = p ? JSON.parse(p) : [];
-      if (legacyW) {
+      if (legacyW && userId) {
         const adopted: Workout[] = JSON.parse(legacyW);
         const known = new Set(local.map((x) => x.id));
         local = [...local, ...adopted.filter((x) => !known.has(x.id))];
@@ -140,7 +143,7 @@ function useStoreValue(userId: string) {
       setLoaded(true);
       sync();
     })();
-  }, [KEYS, savePending, storeLocal, sync]);
+  }, [KEYS, savePending, storeLocal, sync, userId]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => { if (state === 'active') sync(); });
@@ -242,7 +245,7 @@ function useStoreValue(userId: string) {
 type Store = ReturnType<typeof useStoreValue>;
 const StoreContext = createContext<Store | null>(null);
 
-export function StoreProvider({ userId, children }: { userId: string; children: ReactNode }) {
+export function StoreProvider({ userId, children }: { userId: string | null; children: ReactNode }) {
   const value = useStoreValue(userId);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import { InstallPrompt } from '@/components/InstallPrompt';
 import { Button, Card, Chip, Screen, SectionTitle } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { importHealthExport } from '@/lib/health';
@@ -14,7 +15,7 @@ const step = { color: colors.text, fontSize: 14, lineHeight: 22 } as const;
 
 export default function Settings() {
   const { workouts, settings, updateSettings, importWorkouts, removeHealthWorkouts, restoreBackup, celebrate, syncState, pendingCount, live } = useStore();
-  const { session, name, signOut } = useAuth();
+  const { session, name, signOut, guest, endGuest } = useAuth();
   const syncText = syncState === 'synced' ? 'All workouts saved to your account.'
     : syncState === 'syncing' ? 'Syncing…'
     : `Offline${pendingCount ? ` · ${pendingCount} ${pendingCount === 1 ? 'change' : 'changes'} will sync when you're back online` : ''}.`;
@@ -61,6 +62,13 @@ export default function Settings() {
   return (
     <Screen back title="Settings">
       <SectionTitle>Account</SectionTitle>
+      {guest ? (
+        <Card style={{ gap: 10 }}>
+          <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700' }}>Guest</Text>
+          <Text style={p}>Your workouts are saved only on this phone. Create an account to back them up and use them on other devices. They move into your account the first time you sign in.</Text>
+          <Button label="Create account or sign in" icon="person-add-outline" onPress={endGuest} />
+        </Card>
+      ) : (
       <Card style={{ gap: 10 }}>
         <View>
           <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700' }}>{name}</Text>
@@ -69,6 +77,9 @@ export default function Settings() {
         <Text style={{ color: syncState === 'offline' ? colors.muted : colors.lime, fontSize: 13 }}>{syncText}</Text>
         <Button label="Sign out" icon="log-out-outline" variant="ghost" onPress={logOut} />
       </Card>
+      )}
+
+      <InstallPrompt />
 
       <SectionTitle>Apple Health</SectionTitle>
       <Card style={{ gap: 12 }}>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { WeekChart } from '@/components/charts';
 import { Button, Card, Empty, Screen, SectionTitle, Stat, WorkoutRow, s } from '@/components/ui';
+import { InstallPrompt } from '@/components/InstallPrompt';
 import { focusIcon } from '@/components/library';
 import { useAuth } from '@/lib/auth';
 import { planSets, suggestedPlans } from '@/lib/library';
@@ -69,6 +70,7 @@ export default function Overview() {
         </View>
       }
     >
+      <InstallPrompt dismissible />
       {live ? (
         <Pressable onPress={() => router.push('/live')} style={{ backgroundColor: colors.limeBg, borderColor: colors.lime, borderWidth: 1, borderRadius: 18, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Ionicons name="pulse" size={22} color={colors.lime} />
