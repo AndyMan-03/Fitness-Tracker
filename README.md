@@ -37,7 +37,7 @@ Keep the PowerShell window open while using the app. Workout data is written to 
 - **Live workout mode** (**Start workout** or press **S**): running timer, rest countdown with beeps, tick sets off as you go, minimize and resume (survives a page refresh). Finishing saves the workout with its duration.
 - **Achievements and levels**: earn XP for sessions, minutes and records, and unlock badges.
 - Confetti when you save a new personal record.
-- **Year heatmap**: the consistency chart shows minutes per day this month, or switch to a calendar of the days you trained.
+- **Year heatmap**: the consistency chart shows minutes per day this week or this month, or switch to a calendar of the days you trained.
 
 ## Development
 

@@ -48,9 +48,10 @@
         </div>
 
         <section class="panel activity-panel">
-          <div class="panel-heading"><div><h2>Consistency</h2><p id="activity-caption">Minutes trained each day this month</p></div>
-            <div class="metric-tabs activity-tabs" role="tablist"><button role="tab" data-activity="month" class="active">Month</button><button role="tab" data-activity="year">Year</button></div></div>
-          <div id="month-chart" class="activity-chart month-chart"></div>
+          <div class="panel-heading"><div><h2>Consistency</h2><p id="activity-caption">Minutes trained each day this week</p></div>
+            <div class="metric-tabs activity-tabs" role="tablist"><button role="tab" data-activity="week" class="active">This week</button><button role="tab" data-activity="month">Month</button><button role="tab" data-activity="year">Year</button></div></div>
+          <div id="week-chart" class="activity-chart week-chart"></div>
+          <div id="month-chart" class="activity-chart month-chart" hidden></div>
           <div id="heatmap" class="heatmap" hidden></div>
         </section>
 

@@ -212,3 +212,4 @@ button,input,textarea{font-family:inherit}
 .month-chart .activity-count{font-size:8px}
 @media(max-width:640px){.month-chart{gap:2px}.month-chart .activity-count{display:none}.month-chart .activity-label{font-size:6px}}
 .activity-col.future{opacity:.45}
+.week-chart .activity-bar-wrap{max-width:64px}
