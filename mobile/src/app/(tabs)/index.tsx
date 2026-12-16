@@ -72,16 +72,10 @@ export default function Overview() {
       title="Home"
       subtitle={greeting(name)}
       right={
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Pressable onPress={() => router.push('/settings')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings"
           style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.panel2, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="settings-sharp" size={20} color={colors.muted} />
         </Pressable>
-        <Pressable onPress={() => router.push('/awards')} style={{ alignItems: 'center', backgroundColor: colors.limeBg, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
-          <Text style={{ color: colors.lime, fontWeight: '800', fontSize: 16 }}>Lv {snapshot.level.level}</Text>
-          <Text style={{ color: colors.muted, fontSize: 10, fontWeight: '700' }}>{snapshot.level.title.toUpperCase()}</Text>
-        </Pressable>
-        </View>
       }
     >
       <View style={{ borderLeftWidth: 3, borderLeftColor: colors.lime, paddingLeft: 12, marginTop: -4 }}>
