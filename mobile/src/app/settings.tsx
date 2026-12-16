@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { InstallPrompt } from '@/components/InstallPrompt';
@@ -14,7 +15,7 @@ const p = { color: colors.muted, fontSize: 14, lineHeight: 21 } as const;
 const step = { color: colors.text, fontSize: 14, lineHeight: 22 } as const;
 
 export default function Settings() {
-  const { workouts, settings, updateSettings, importWorkouts, removeHealthWorkouts, restoreBackup, celebrate, syncState, pendingCount, live } = useStore();
+  const { workouts, settings, profile, updateSettings, importWorkouts, removeHealthWorkouts, restoreBackup, celebrate, syncState, pendingCount, live } = useStore();
   const { session, name, signOut, guest, endGuest } = useAuth();
   const syncText = syncState === 'synced' ? 'All workouts saved to your account.'
     : syncState === 'syncing' ? 'Syncing…'
@@ -44,7 +45,7 @@ export default function Settings() {
     }
   };
 
-  const backup = () => shareOrDownload(`repwise-backup-${localISODate()}.json`, JSON.stringify({ app: 'repwise', version: 1, workouts, settings }, null, 1), 'application/json');
+  const backup = () => shareOrDownload(`repwise-backup-${localISODate()}.json`, JSON.stringify({ app: 'repwise', version: 1, workouts, settings, profile }, null, 1), 'application/json');
 
   const restore = async () => {
     const file = await pickFile('.json,application/json');
@@ -80,6 +81,12 @@ export default function Settings() {
       )}
 
       <InstallPrompt />
+
+      <SectionTitle>Profile</SectionTitle>
+      <Card style={{ gap: 10 }}>
+        <Text style={p}>Your height, age and body weight log. They show on Home{guest ? '' : ' and sync with your account'}.</Text>
+        <Button label="Edit profile" icon="person-outline" variant="ghost" onPress={() => router.push('/profile')} />
+      </Card>
 
       <SectionTitle>Apple Health</SectionTitle>
       <Card style={{ gap: 12 }}>

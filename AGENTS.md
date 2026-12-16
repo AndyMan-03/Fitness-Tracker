@@ -39,6 +39,8 @@ Offline edits queue up and sync later. Deleted workouts become rows with `delete
 | `src/components/AuthScreen.tsx` | Sign in / Create account screen |
 | `src/components/ui.tsx` | Shared UI: `Screen`, `Card`, `Button`, `Field`, `Chip`, workout rows |
 | `src/lib/store.tsx` | All app state: workouts, settings, live workout, sync to Supabase |
+| `src/lib/profile.ts` | Personal stats (height, age, weight log). Synced in the Supabase user's `user_metadata.profile`, newest edit wins; no table needed |
+| `src/app/profile.tsx`, `src/components/ProfileCard.tsx` | Profile editor and its Home card |
 | `src/lib/sync.ts` | Pure sync helpers (diffing, merging, tombstones), tested in `tests/sync.test.ts` |
 | `src/lib/auth.tsx`, `src/lib/supabase.ts` | Sign-in state and the Supabase client |
 | `src/lib/stats.ts` | Workout type, PRs, streaks, XP/levels, achievements |

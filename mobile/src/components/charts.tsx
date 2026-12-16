@@ -76,8 +76,8 @@ export function WeekChart({ days, color = colors.lime }: { days: DayTotal[]; col
   );
 }
 
-export function LineChart({ points, width }: { points: { date: string; value: number }[]; width: number }) {
-  const W = Math.max(240, width), H = 200, P = { l: 40, r: 12, t: 14, b: 26 };
+export function LineChart({ points, width, color = colors.lime }: { points: { date: string; value: number }[]; width: number; color?: string }) {
+  const W = Math.max(240, width), H = 200, fillId = `fill${color.slice(1)}`, P = { l: 40, r: 12, t: 14, b: 26 };
   if (!points.length) return null;
   const values = points.map((p) => p.value);
   let min = Math.min(...values), max = Math.max(...values);
@@ -93,9 +93,9 @@ export function LineChart({ points, width }: { points: { date: string; value: nu
   return (
     <Svg width={W} height={H}>
       <Defs>
-        <LinearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
-          <Stop offset="0" stopColor={colors.lime} stopOpacity={0.25} />
-          <Stop offset="1" stopColor={colors.lime} stopOpacity={0} />
+        <LinearGradient id={fillId} x1="0" x2="0" y1="0" y2="1">
+          <Stop offset="0" stopColor={color} stopOpacity={0.25} />
+          <Stop offset="1" stopColor={color} stopOpacity={0} />
         </LinearGradient>
       </Defs>
       {[0, 0.5, 1].map((f) => {
@@ -105,14 +105,30 @@ export function LineChart({ points, width }: { points: { date: string; value: nu
           <SvgText key={`t${f}`} x={P.l - 6} y={y(v) + 4} fill={colors.dim} fontSize={10} textAnchor="end">{compact(v)}</SvgText>,
         ];
       })}
-      {area ? <Path d={area} fill="url(#fill)" /> : null}
-      <Path d={path} stroke={colors.lime} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
-      {points.map((p, i) => <Circle key={i} cx={x(p.date)} cy={y(p.value)} r={i === points.length - 1 ? 5 : 3} fill={i === points.length - 1 ? colors.lime : colors.bg} stroke={colors.lime} strokeWidth={2} />)}
+      {area ? <Path d={area} fill={`url(#${fillId})`} /> : null}
+      <Path d={path} stroke={color} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
+      {points.map((p, i) => <Circle key={i} cx={x(p.date)} cy={y(p.value)} r={i === points.length - 1 ? 5 : 3} fill={i === points.length - 1 ? color : colors.bg} stroke={color} strokeWidth={2} />)}
       {labels.map((i) => (
         <SvgText key={`d${i}`} x={x(points[i].date)} y={H - 6} fill={colors.dim} fontSize={10} textAnchor={points.length === 1 ? 'middle' : i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'}>
           {parseDate(points[i].date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
         </SvgText>
       ))}
+    </Svg>
+  );
+}
+
+/** Tiny trend line with no axes. */
+export function Sparkline({ values, width = 110, height = 44, color = colors.lime }: { values: number[]; width?: number; height?: number; color?: string }) {
+  if (values.length < 2) return null;
+  let min = Math.min(...values), max = Math.max(...values);
+  if (min === max) { min -= 1; max += 1; }
+  const x = (i: number) => 3 + (i / (values.length - 1)) * (width - 6);
+  const y = (v: number) => 3 + (1 - (v - min) / (max - min)) * (height - 6);
+  const d = values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  return (
+    <Svg width={width} height={height}>
+      <Path d={d} stroke={color} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+      <Circle cx={x(values.length - 1)} cy={y(values[values.length - 1])} r={4} fill={color} />
     </Svg>
   );
 }

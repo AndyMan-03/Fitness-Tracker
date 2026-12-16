@@ -3,17 +3,19 @@ import { router } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 import { confirm, unlockAudio } from './platform';
+import { EMPTY_PROFILE, newerProfile, parseProfile, type Profile } from './profile';
 import { ACHIEVEMENTS, fmt, lastSetFor, newestFirst, progressSnapshot, type Workout } from './stats';
 import { supabase } from './supabase';
 import { changedIds, chunks, mergeRemote, rowsFor, type RemoteRow } from './sync';
 
 /** Pre-account installs and guest mode keep everything under these keys; the first account to sign in on the device adopts them. */
-const LEGACY = { workouts: 'repwise.workouts', settings: 'repwise.settings' };
+const LEGACY = { workouts: 'repwise.workouts', settings: 'repwise.settings', profile: 'repwise.profile' };
 export const LIVE_KEY = 'repwise.live';
 const keysFor = (userId: string) => ({
   workouts: `repwise.${userId}.workouts`,
   settings: `repwise.${userId}.settings`,
   pending: `repwise.${userId}.pending`,
+  profile: `repwise.${userId}.profile`,
 });
 const GUEST_KEYS = { ...LEGACY, pending: 'repwise.guest.pending' };
 
@@ -38,6 +40,8 @@ function useStoreValue(userId: string | null) {
   const [loaded, setLoaded] = useState(false);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
+  const profileRef = useRef(profile);
   const [live, setLiveState] = useState<Live | null>(null);
   const [celebration, setCelebration] = useState<Celebration | null>(null);
   const [syncState, setSyncState] = useState<SyncState>(userId ? 'syncing' : 'guest');
@@ -60,6 +64,27 @@ function useStoreValue(userId: string | null) {
     AsyncStorage.setItem(KEYS.workouts, JSON.stringify(sorted));
     return sorted;
   }, [KEYS]);
+
+  const storeProfile = useCallback((next: Profile) => {
+    profileRef.current = next;
+    setProfile(next);
+    AsyncStorage.setItem(KEYS.profile, JSON.stringify(next));
+  }, [KEYS]);
+
+  const pushProfile = useCallback(async (next: Profile) => {
+    if (userId) await supabase.auth.updateUser({ data: { profile: next } });
+  }, [userId]);
+
+  /** Keeps whichever profile copy was edited last: this device's or the account's. */
+  const syncProfile = useCallback(async () => {
+    if (!userId) return;
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) return;
+    const remote = parseProfile(data.user.user_metadata?.profile) ?? EMPTY_PROFILE;
+    const local = profileRef.current;
+    if (newerProfile(local, remote) === remote) { if (remote.updatedAt !== local.updatedAt) storeProfile(remote); }
+    else await pushProfile(local);
+  }, [pushProfile, storeProfile, userId]);
 
   /** Sends unsent changes to the server. Edits made while a send is in flight stay pending for the next one. */
   const flush = useCallback(async () => {
@@ -90,6 +115,7 @@ function useStoreValue(userId: string | null) {
   /** Pushes local changes, then pulls everything from the server and merges it in. */
   const sync = useCallback(async () => {
     if (!userId) return;
+    syncProfile();
     await flush();
     if (pendingRef.current.size) return;
     setSyncState('syncing');
@@ -102,7 +128,7 @@ function useStoreValue(userId: string | null) {
     }
     storeLocal(mergeRemote(workoutsRef.current, rows, new Set(pendingRef.current.keys())));
     setSyncState('synced');
-  }, [flush, storeLocal, userId]);
+  }, [flush, storeLocal, syncProfile, userId]);
 
   const persistWorkouts = useCallback((next: Workout[]) => {
     const ids = changedIds(workoutsRef.current, next);
@@ -118,9 +144,15 @@ function useStoreValue(userId: string | null) {
 
   useEffect(() => {
     (async () => {
-      const [[, w], [, s], [, p], [, l], [, legacyW], [, legacyS]] = await AsyncStorage.multiGet([
-        KEYS.workouts, KEYS.settings, KEYS.pending, LIVE_KEY, LEGACY.workouts, LEGACY.settings,
+      const [[, w], [, s], [, p], [, l], [, legacyW], [, legacyS], [, pr], [, legacyP]] = await AsyncStorage.multiGet([
+        KEYS.workouts, KEYS.settings, KEYS.pending, LIVE_KEY, LEGACY.workouts, LEGACY.settings, KEYS.profile, LEGACY.profile,
       ]);
+      let savedProfile = parseProfile(pr ? JSON.parse(pr) : null) ?? EMPTY_PROFILE;
+      if (legacyP && userId) {
+        savedProfile = newerProfile(savedProfile, parseProfile(JSON.parse(legacyP)) ?? EMPTY_PROFILE);
+        await AsyncStorage.removeItem(LEGACY.profile);
+      }
+      storeProfile(savedProfile);
       let local: Workout[] = w ? JSON.parse(w) : [];
       const pending: string[] = p ? JSON.parse(p) : [];
       if (legacyW && userId) {
@@ -143,7 +175,7 @@ function useStoreValue(userId: string | null) {
       setLoaded(true);
       sync();
     })();
-  }, [KEYS, savePending, storeLocal, sync, userId]);
+  }, [KEYS, savePending, storeLocal, storeProfile, sync, userId]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => { if (state === 'active') sync(); });
@@ -162,6 +194,12 @@ function useStoreValue(userId: string | null) {
       return next;
     });
   }, [KEYS]);
+
+  const updateProfile = useCallback((patch: Partial<Omit<Profile, 'updatedAt'>>) => {
+    const next = { ...profileRef.current, ...patch, updatedAt: new Date().toISOString() };
+    storeProfile(next);
+    pushProfile(next).catch(() => {});
+  }, [pushProfile, storeProfile]);
 
   const setLive = useCallback((next: Live | null | ((prev: Live | null) => Live | null)) => {
     setLiveState((prev) => {
@@ -224,20 +262,22 @@ function useStoreValue(userId: string | null) {
   const removeHealthWorkouts = useCallback(() => { persistWorkouts(workoutsRef.current.filter((w) => w.source !== 'health')); }, [persistWorkouts]);
 
   const restoreBackup = useCallback(
-    (data: { workouts?: unknown; settings?: unknown }) => {
+    (data: { workouts?: unknown; settings?: unknown; profile?: unknown }) => {
       if (!Array.isArray(data.workouts)) throw new Error('That file is not a RepWise backup.');
       const valid = (data.workouts as Workout[]).filter((w) => w && typeof w.id === 'string' && typeof w.performedOn === 'string' && Array.isArray(w.sets));
       persistWorkouts(valid);
       if (data.settings && typeof data.settings === 'object') updateSettings(data.settings as Partial<Settings>);
+      const restored = parseProfile(data.profile);
+      if (restored) updateProfile(restored);
       return valid.length;
     },
-    [persistWorkouts, updateSettings],
+    [persistWorkouts, updateProfile, updateSettings],
   );
 
   const snapshot = useMemo(() => progressSnapshot(workouts), [workouts]);
 
   return {
-    loaded, workouts, settings, live, celebration, snapshot, syncState, pendingCount, sync,
+    loaded, workouts, settings, profile, updateProfile, live, celebration, snapshot, syncState, pendingCount, sync,
     saveWorkout, deleteWorkout, importWorkouts, removeHealthWorkouts, restoreBackup, updateSettings, setLive, celebrate,
   };
 }

@@ -22,7 +22,7 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: icon('flash') }} />
+      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home') }} />
       <Tabs.Screen name="library" options={{ title: 'Library', tabBarIcon: icon('library') }} />
       <Tabs.Screen name="history" options={{ title: 'History', tabBarIcon: icon('time') }} />
       <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: icon('trending-up') }} />

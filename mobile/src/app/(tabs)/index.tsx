@@ -6,6 +6,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { WeekChart } from '@/components/charts';
 import { Button, Card, CardHeader, Empty, Screen, SectionTitle, WorkoutRow, s } from '@/components/ui';
 import { InstallPrompt } from '@/components/InstallPrompt';
+import { ProfileCard } from '@/components/ProfileCard';
 import { focusIcon, photoUri } from '@/components/library';
 import { useAuth } from '@/lib/auth';
 import { exerciseById, planSets, suggestedPlans } from '@/lib/library';
@@ -71,7 +72,7 @@ export default function Overview() {
   return (
     <Screen
       eyebrow={new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase()}
-      title="Summary"
+      title="Home"
       subtitle={greeting(workouts, thisWeek.length, name)}
       right={
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -107,6 +108,8 @@ export default function Overview() {
         <BigNumber title="Workouts" foot="This week" value={String(thisWeek.length)} color={colors.lime} />
         <BigNumber title="Streak" foot="Days in a row" value={String(streak)} unit={streak === 1 ? 'DAY' : 'DAYS'} color={colors.stand} />
       </View>
+
+      <ProfileCard />
 
       <Card style={{ padding: 0 }}>
         <CardHeader title="This Week" onPress={() => router.push('/history')} />
