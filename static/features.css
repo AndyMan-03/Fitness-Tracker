@@ -1,0 +1,101 @@
+button,input,textarea{font-family:inherit}
+/* Workout rows */
+.row-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.row-btn{border:1px solid #343a30;border-radius:5px;background:transparent;color:#aeb5a6;font:600 9px var(--font);padding:5px 8px;cursor:pointer}
+.row-btn:hover{border-color:#80954d;color:var(--lime)}
+.workout-notes{font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-badge{display:inline-block;vertical-align:1px;margin-left:5px;font:500 8px var(--mono);letter-spacing:.5px;color:#1a220e;background:var(--lime);border-radius:4px;padding:2px 5px}
+
+/* Header */
+.heading-actions{display:flex;gap:8px;align-items:center}
+.heading-actions .outline-btn{text-decoration:none}
+.unit-toggle{display:flex;border:1px solid #343a30;border-radius:6px;overflow:hidden}
+.unit-toggle button{border:0;background:transparent;color:#8b9186;font:500 10px var(--mono);padding:4px 9px;cursor:pointer}
+.unit-toggle button.active{background:#2b3521;color:var(--lime)}
+
+/* Stats */
+.stats-grid{grid-template-columns:repeat(4,1fr)}
+
+/* Activity chart */
+.activity-panel{margin-top:16px}
+.activity-chart{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;height:150px;margin-top:14px}
+.activity-col{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.activity-count{font:9px var(--mono);color:#a6ad9b;height:11px}
+.activity-bar-wrap{flex:1;width:100%;max-width:38px;display:flex;align-items:flex-end;background:#1f231c;border-radius:5px;overflow:hidden}
+.activity-bar{width:100%;background:#5d7a33;border-radius:5px 5px 0 0;transition:height .3s}
+.activity-col.current .activity-bar{background:var(--lime)}
+.activity-col:hover .activity-bar{background:#a8df4d}
+.activity-label{font:8px var(--mono);color:#6e756a;white-space:nowrap}
+.activity-col.current .activity-label{color:var(--lime)}
+
+/* Quick start + records */
+.lime-bg{background:#293320;color:var(--lime)}
+.mini-label{font:9px var(--mono);letter-spacing:1px;color:#70766c;margin:16px 0 8px}
+.pr-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #2a2e27;font-size:10px}
+.pr-item .pr-badge{margin:0}
+.pr-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-value{font:10px var(--mono);color:var(--lime)}
+
+/* History search */
+.search-input{width:min(260px,45%);border:1px solid #363c32;background:#12140f;color:var(--text);border-radius:6px;padding:8px 10px;font:11px var(--font);outline:none}
+.search-input:focus{border-color:#80954d}
+
+/* Progress */
+.progress-layout{display:grid;grid-template-columns:minmax(220px,.75fr) minmax(0,1.6fr);gap:15px;align-items:start}
+.exercise-list{margin-top:12px;max-height:620px;overflow:auto}
+.exercise-item{font-family:var(--font);display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid #2a2e27;color:var(--text);padding:10px 8px;cursor:pointer;border-radius:0}
+.exercise-item:first-child{border-top:0}
+.exercise-item:hover{background:#1f231c}
+.exercise-item.active{background:#22271e;box-shadow:inset 2px 0 var(--lime);border-radius:6px}
+.exercise-item b,.exercise-item small{display:block}
+.exercise-item b{font-size:11px}
+.exercise-item small{font-size:9px;color:#80867b;margin-top:3px}
+.exercise-best{font:10px var(--mono);color:var(--lime);white-space:nowrap}
+.trend{font:10px var(--mono);padding:4px 7px;border-radius:5px}
+.trend.up{background:#293320;color:var(--lime)}
+.trend.down{background:#3a2420;color:#ff9b88}
+.record-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:16px 0}
+.record{background:var(--panel2);border:1px solid #2a2e27;border-radius:8px;padding:10px 12px}
+.record span,.record small{display:block;font-size:9px;color:#858b80}
+.record b{display:block;font-size:17px;letter-spacing:-.4px;margin:5px 0 3px}
+.metric-tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.metric-tabs button{border:1px solid #343a30;background:transparent;color:#9ba192;border-radius:5px;padding:5px 9px;font:600 9px var(--font);cursor:pointer}
+.metric-tabs button.active{border-color:#80954d;background:#293320;color:var(--lime)}
+.line-chart{width:100%;height:auto;display:block}
+.line-chart .grid{stroke:#2a2e27;stroke-width:1}
+.line-chart text{fill:#6e756a;font:10px 'DM Mono',monospace}
+.line-chart .line{fill:none;stroke:var(--lime);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line-chart circle{fill:#191c17;stroke:var(--lime);stroke-width:2}
+.line-chart circle:hover{fill:var(--lime)}
+.chart-hint{font-size:10px;color:#858b80;margin:6px 0}
+.session-table div{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;padding:8px 0;border-top:1px solid #2a2e27;font-size:10px;color:#c5cabe}
+.session-table div span:last-child{font-family:var(--mono);color:var(--lime)}
+.progress-empty{padding:50px 15px}
+
+/* Modal */
+.set-columns{display:grid;grid-template-columns:1fr 68px 78px 22px;gap:7px;font:8px var(--mono);color:#6e756a;letter-spacing:.4px;margin-bottom:4px;text-transform:uppercase}
+.set-columns[hidden]{display:none}
+.set-summary{font:9px var(--mono);color:#92998d;margin:2px 0 12px;min-height:4px}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,10px);background:#303b23;border:1px solid #52653a;color:#e8f6d8;padding:11px 16px;border-radius:7px;font:600 11px var(--font);z-index:10;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:950px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .progress-layout{grid-template-columns:1fr}
+  .exercise-list{max-height:260px}
+}
+@media(max-width:640px){
+  .nav-item:not(.active){display:flex}
+  .unit-toggle button{padding:4px 6px}
+  .activity-chart{gap:3px;height:120px}
+  .activity-label{font-size:6px}
+  .row-btn{padding:5px 6px;font-size:8px}
+  .row-btn[data-repeat]{display:none}
+  .heading-actions{flex-direction:column;align-items:flex-end;gap:5px}
+  .heading-actions .outline-btn{height:30px;font-size:9px;padding:0 9px}
+  .panel-heading{flex-wrap:wrap;gap:8px}
+  .search-input{width:100%}
+  .set-columns{grid-template-columns:1fr 55px 63px 20px;gap:5px}
+}

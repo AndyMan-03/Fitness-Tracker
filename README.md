@@ -25,6 +25,19 @@ Keep the PowerShell window open while using the app. Workout data is written to 
 ## Features
 
 - Log workouts with a date, duration, notes, and exercise sets.
-- Edit saved workouts and their exercise sets.
-- See weekly session count, total sessions, and training time.
-- Browse or delete logged workouts.
+- Exercise names autocomplete from your history, and **+ Add set** (or Enter) copies the previous set.
+- **Repeat** any past workout to log it again with today's date.
+- Personal records are detected automatically and flagged with a **PR** badge.
+- **Progress** page: per-exercise records (heaviest set, estimated 1RM, most reps, best volume) and a trend chart.
+- Overview: workouts this week, week streak, time trained, 30-day volume, and a 12-week consistency chart.
+- Search your history by workout name, exercise, or notes.
+- Export everything to CSV from the history page.
+- Switch weight labels between lb and kg (top right).
+- Press **N** anywhere to log a new workout.
+
+## Development
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest
+```

@@ -1,3 +1,0 @@
-.edit-workout{border:1px solid #343a30;border-radius:5px;background:transparent;color:#aeb5a6;font:9px 'Manrope',sans-serif;padding:5px 8px;cursor:pointer}
-.edit-workout:hover{border-color:#80954d;color:#c3f36b}
-@media(max-width:640px){.edit-workout{padding:5px 6px;font-size:8px}}
