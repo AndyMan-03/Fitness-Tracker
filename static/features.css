@@ -208,3 +208,6 @@ button,input,textarea{font-family:inherit}
   .heading-actions .primary-btn{height:30px}
 }
 .stat-value small{margin-left:5px}
+.day-chart{grid-template-columns:repeat(7,1fr)}
+.day-chart .activity-bar-wrap{max-width:64px}
+.activity-col.future{opacity:.45}

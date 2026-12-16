@@ -48,9 +48,10 @@
         </div>
 
         <section class="panel activity-panel">
-          <div class="panel-heading"><div><h2>Consistency</h2><p id="activity-caption">Workouts per week, last 12 weeks</p></div>
-            <div class="metric-tabs activity-tabs" role="tablist"><button role="tab" data-activity="weeks" class="active">12 weeks</button><button role="tab" data-activity="year">Year</button></div></div>
-          <div id="activity-chart" class="activity-chart"></div>
+          <div class="panel-heading"><div><h2>Consistency</h2><p id="activity-caption">Minutes trained each day this week</p></div>
+            <div class="metric-tabs activity-tabs" role="tablist"><button role="tab" data-activity="days" class="active">This week</button><button role="tab" data-activity="weeks">12 weeks</button><button role="tab" data-activity="year">Year</button></div></div>
+          <div id="day-chart" class="activity-chart day-chart"></div>
+          <div id="activity-chart" class="activity-chart" hidden></div>
           <div id="heatmap" class="heatmap" hidden></div>
         </section>
 
