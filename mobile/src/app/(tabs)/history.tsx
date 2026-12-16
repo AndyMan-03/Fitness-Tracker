@@ -2,12 +2,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { Card, Empty, Field, Screen, WorkoutRow } from '@/components/ui';
-import { confirm, unlockAudio } from '@/lib/platform';
-import { startingSets, useStore } from '@/lib/store';
+import { confirm } from '@/lib/platform';
+import { startingSets, useStartWorkout, useStore } from '@/lib/store';
 import { colors } from '@/lib/theme';
 
 export default function History() {
-  const { workouts, snapshot, deleteWorkout, live, setLive } = useStore();
+  const { workouts, snapshot, deleteWorkout } = useStore();
+  const startWorkout = useStartWorkout();
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const list = q ? workouts.filter((w) => [w.title, w.notes, w.activity, ...w.sets.map((x) => x.exercise)].some((t) => (t || '').toLowerCase().includes(q))) : workouts;
@@ -18,12 +19,7 @@ export default function History() {
       <Card style={{ paddingVertical: 4 }}>
         {list.length ? list.map((w) => (
           <WorkoutRow key={w.id} workout={w} prs={snapshot.prs.get(w.id)}
-            onRepeat={w.sets.length ? async () => {
-              unlockAudio();
-              if (live && !(await confirm('Workout in progress', 'Discard the current workout and start this one?', 'Discard'))) return;
-              setLive({ title: w.title, startedAt: Date.now(), restEndsAt: null, restTotal: 0, sets: startingSets(workouts, [...new Set(w.sets.map((x) => x.exercise))]) });
-              router.push('/live');
-            } : undefined}
+            onRepeat={w.sets.length ? () => startWorkout(w.title, startingSets(workouts, [...new Set(w.sets.map((x) => x.exercise))])) : undefined}
             onEdit={() => router.push({ pathname: '/log', params: { id: w.id } })}
             onDelete={async () => (await confirm('Delete workout?', `${w.title} will be removed.`, 'Delete')) && deleteWorkout(w.id)} />
         )) : workouts.length

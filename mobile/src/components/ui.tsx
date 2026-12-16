@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,10 +8,21 @@ import { parseDate, setSummary, type PR, type Workout } from '@/lib/stats';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
-export function Screen({ title, subtitle, right, children }: { title: string; subtitle?: string; right?: ReactNode; children: ReactNode }) {
+export function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/');
+}
+
+export function Screen({ title, subtitle, right, back, children }: { title: string; subtitle?: string; right?: ReactNode; back?: boolean; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView style={s.screen} contentContainerStyle={[s.screenContent, { paddingTop: insets.top + 12 }]} keyboardShouldPersistTaps="handled">
+      {back ? (
+        <Pressable onPress={goBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={{ flexDirection: 'row', alignItems: 'center', marginLeft: -6 }}>
+          <Ionicons name="chevron-back" size={24} color={colors.lime} />
+          <Text style={{ color: colors.lime, fontSize: 16, fontWeight: '600' }}>Back</Text>
+        </Pressable>
+      ) : null}
       <View style={s.header}>
         <View style={{ flex: 1 }}>
           <Text style={s.title}>{title}</Text>

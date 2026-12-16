@@ -253,3 +253,13 @@ export function activityName(key: string): string {
   const words = key.replace(/([A-Z])/g, ' $1').toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+/** The most recent logged set of an exercise (workouts are newest first). */
+export function lastSetFor(workouts: Workout[], name: string): WorkoutSet | undefined {
+  const key = exerciseKey(name);
+  for (const w of workouts) {
+    const found = [...w.sets].reverse().find((s) => exerciseKey(s.exercise) === key);
+    if (found) return found;
+  }
+  return undefined;
+}

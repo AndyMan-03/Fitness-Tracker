@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { WeekChart } from '@/components/charts';
 import { Button, Card, Empty, Screen, SectionTitle, Stat, WorkoutRow, s } from '@/components/ui';
-import { confirm, unlockAudio } from '@/lib/platform';
-import { ROUTINES, startingSets, useStore } from '@/lib/store';
+import { focusIcon } from '@/components/library';
+import { planSets, suggestedPlans } from '@/lib/library';
+import { confirm } from '@/lib/platform';
+import { startingSets, useStartWorkout, useStore } from '@/lib/store';
 import { DAY, fmt, localISODate, parseDate, weekDays, weekStart, weekStreak, type Workout } from '@/lib/stats';
 import { colors, mono } from '@/lib/theme';
 
@@ -27,7 +29,8 @@ function elapsed(ms: number) {
 }
 
 export default function Overview() {
-  const { workouts, snapshot, live, setLive, deleteWorkout, settings } = useStore();
+  const { workouts, snapshot, live, deleteWorkout, settings } = useStore();
+  const startWorkout = useStartWorkout();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!live) return;
@@ -41,25 +44,26 @@ export default function Overview() {
   const totalHours = workouts.reduce((n, w) => n + (w.duration || 0), 0) / 60;
   const recentPrs = workouts.filter((w) => snapshot.prs.has(w.id)).slice(0, 3).flatMap((w) => snapshot.prs.get(w.id)!).slice(0, 4);
 
-  const begin = async (title: string, exercises: string[] = []) => {
-    unlockAudio();
-    if (live && !(await confirm('Workout in progress', 'Discard the current workout and start a new one?', 'Discard'))) return;
-    setLive({ title, startedAt: Date.now(), restEndsAt: null, restTotal: 0, sets: exercises.length ? startingSets(workouts, exercises) : startingSets(workouts, [''], 1) });
-    router.push('/live');
-  };
-
   const lastLifting = workouts.find((w) => w.sets.length);
-  const repeat = (w: Workout) => begin(w.title, [...new Set(w.sets.map((x) => x.exercise))]);
+  const repeat = (w: Workout) => startWorkout(w.title, startingSets(workouts, [...new Set(w.sets.map((x) => x.exercise))]));
+  const [today] = useState(() => Math.floor(parseDate(localISODate()).getTime() / DAY));
+  const picks = suggestedPlans(workouts, today);
 
   return (
     <Screen
       title="RepWise"
       subtitle={greeting(workouts, thisWeek.length)}
       right={
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Pressable onPress={() => router.push('/settings')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings"
+          style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.panel2, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="settings-sharp" size={20} color={colors.muted} />
+        </Pressable>
         <Pressable onPress={() => router.push('/awards')} style={{ alignItems: 'center', backgroundColor: colors.limeBg, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
           <Text style={{ color: colors.lime, fontWeight: '800', fontSize: 16 }}>Lv {snapshot.level.level}</Text>
           <Text style={{ color: colors.muted, fontSize: 10, fontWeight: '700' }}>{snapshot.level.title.toUpperCase()}</Text>
         </Pressable>
+        </View>
       }
     >
       {live ? (
@@ -73,7 +77,7 @@ export default function Overview() {
         </Pressable>
       ) : (
         <View style={{ gap: 10 }}>
-          <Button label="Start workout" icon="play" onPress={() => begin('Workout')} style={{ paddingVertical: 17 }} />
+          <Button label="Start workout" icon="play" onPress={() => startWorkout('Workout', startingSets(workouts, [''], 1))} style={{ paddingVertical: 17 }} />
           <Button label="Log a past workout" icon="add" variant="ghost" onPress={() => router.push('/log')} />
         </View>
       )}
@@ -92,7 +96,7 @@ export default function Overview() {
         <WeekChart days={weekDays(workouts)} />
       </Card>
 
-      <SectionTitle>Quick start</SectionTitle>
+      <SectionTitle right={<Text onPress={() => router.push('/library')} style={{ color: colors.lime, fontWeight: '600' }}>Library</Text>}>Quick start</SectionTitle>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
         {lastLifting ? (
           <Pressable onPress={() => repeat(lastLifting)} style={qs}>
@@ -101,13 +105,19 @@ export default function Overview() {
             <Text style={qsSub} numberOfLines={1}>{lastLifting.title}</Text>
           </Pressable>
         ) : null}
-        {ROUTINES.map((r) => (
-          <Pressable key={r.title} onPress={() => begin(r.title, r.exercises)} style={qs}>
-            <Ionicons name="barbell" size={18} color={colors.lime} />
-            <Text style={qsTitle}>{r.title}</Text>
-            <Text style={qsSub} numberOfLines={1}>{r.exercises.length} exercises</Text>
+        {picks.map((p) => (
+          <Pressable key={p.id} onPress={() => startWorkout(p.name, planSets(p, workouts))} onLongPress={() => router.push(`/plan/${p.id}`)} style={qs}
+            accessibilityRole="button" accessibilityLabel={`Start ${p.name}`}>
+            <Ionicons name={focusIcon(p.focus)} size={18} color={colors.lime} />
+            <Text style={qsTitle} numberOfLines={1}>{p.name}</Text>
+            <Text style={qsSub} numberOfLines={1}>{p.minutes} min · {p.blocks.length} exercises</Text>
           </Pressable>
         ))}
+        <Pressable onPress={() => router.push('/library')} style={[qs, { borderStyle: 'dashed' }]} accessibilityRole="button">
+          <Ionicons name="library" size={18} color={colors.lime} />
+          <Text style={qsTitle}>Browse library</Text>
+          <Text style={qsSub} numberOfLines={1}>All workouts</Text>
+        </Pressable>
       </ScrollView>
 
       {recentPrs.length ? (

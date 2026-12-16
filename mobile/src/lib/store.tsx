@@ -1,12 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ACHIEVEMENTS, fmt, newestFirst, progressSnapshot, type Workout, type WorkoutSet } from './stats';
+import { confirm, unlockAudio } from './platform';
+import { ACHIEVEMENTS, fmt, lastSetFor, newestFirst, progressSnapshot, type Workout } from './stats';
 
 const KEYS = { workouts: 'repwise.workouts', settings: 'repwise.settings', live: 'repwise.live' };
 
 export type Unit = 'lb' | 'kg';
 export type Settings = { unit: Unit; restDefault: number; lastHealthImport: string | null };
-export type LiveSet = { id: string; exercise: string; reps: string; weight: string; done: boolean };
+/** `target` and `rest` come from library plans: the plan's rep/time goal and rest seconds after the set. */
+export type LiveSet = { id: string; exercise: string; reps: string; weight: string; done: boolean; target?: string; rest?: number };
+export type LiveSetDraft = Omit<LiveSet, 'id' | 'done'>;
 export type Live = { title: string; startedAt: number; restEndsAt: number | null; restTotal: number; sets: LiveSet[] };
 export type Celebration = { id: number; message: string; confetti: boolean };
 export type WorkoutInput = Pick<Workout, 'title' | 'performedOn' | 'duration' | 'sets' | 'notes'>;
@@ -142,27 +146,24 @@ export function useStore(): Store {
   return ctx;
 }
 
-export const ROUTINES: { title: string; exercises: string[] }[] = [
-  { title: 'Push day', exercises: ['Bench press', 'Overhead press', 'Incline dumbbell press', 'Triceps pushdown'] },
-  { title: 'Pull day', exercises: ['Deadlift', 'Pull-ups', 'Barbell row', 'Biceps curl'] },
-  { title: 'Leg day', exercises: ['Back squat', 'Romanian deadlift', 'Leg press', 'Calf raise'] },
-  { title: 'Full body', exercises: ['Back squat', 'Bench press', 'Barbell row', 'Plank'] },
-];
-
-/** Builds the starting sets for a live workout, pre-filled from the last time each exercise was done. */
-export function startingSets(workouts: Workout[], exercises: string[], setsEach = 3): LiveSet[] {
-  const last = (name: string): WorkoutSet | undefined => {
-    const key = name.trim().toLowerCase();
-    for (const w of workouts) {
-      const found = [...w.sets].reverse().find((s) => s.exercise.trim().toLowerCase() === key);
-      if (found) return found;
-    }
-    return undefined;
-  };
+/** Sets for a live workout, pre-filled from the last time each exercise was done. */
+export function startingSets(workouts: Workout[], exercises: string[], setsEach = 3): LiveSetDraft[] {
   return exercises.flatMap((exercise) => {
-    const prev = last(exercise);
-    return Array.from({ length: setsEach }, () => ({
-      id: uid(), exercise, reps: prev ? String(prev.reps) : '', weight: prev?.weight ? String(prev.weight) : '', done: false,
-    }));
+    const prev = exercise ? lastSetFor(workouts, exercise) : undefined;
+    return Array.from({ length: setsEach }, () => ({ exercise, reps: prev ? String(prev.reps) : '', weight: prev?.weight ? String(prev.weight) : '' }));
   });
+}
+
+/** Starts a live workout (asking before replacing one in progress) and opens it. */
+export function useStartWorkout() {
+  const { live, setLive } = useStore();
+  return useCallback(
+    async (title: string, sets: LiveSetDraft[]) => {
+      unlockAudio();
+      if (live && !(await confirm('Workout in progress', 'Discard the current workout and start a new one?', 'Discard'))) return;
+      setLive({ title, startedAt: Date.now(), restEndsAt: null, restTotal: 0, sets: sets.map((x) => ({ ...x, id: uid(), done: false })) });
+      router.push('/live');
+    },
+    [live, setLive],
+  );
 }

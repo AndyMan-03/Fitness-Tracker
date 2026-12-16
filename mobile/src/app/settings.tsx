@@ -46,7 +46,7 @@ export default function Settings() {
   };
 
   return (
-    <Screen title="Settings">
+    <Screen back title="Settings">
       <SectionTitle>Apple Health</SectionTitle>
       <Card style={{ gap: 12 }}>
         <Text style={p}>Bring in workouts from your Apple Watch and other apps. Run it again any time — workouts already imported are skipped.</Text>

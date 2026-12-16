@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, Chip, Field, s } from '@/components/ui';
 import { uid, useStore } from '@/lib/store';
 import { DAY, localISODate, validateWorkout } from '@/lib/stats';
+import { EXERCISES } from '@/lib/library';
 import { colors } from '@/lib/theme';
 
 type Row = { id: string; exercise: string; reps: string; weight: string };
@@ -27,7 +28,7 @@ export default function Log() {
   const [focused, setFocused] = useState<string | null>(null);
   const [error, setError] = useState('');
 
-  const names = useMemo(() => [...new Set(workouts.flatMap((w) => w.sets.map((x) => x.exercise.trim())))], [workouts]);
+  const names = useMemo(() => [...new Set([...workouts.flatMap((w) => w.sets.map((x) => x.exercise.trim())), ...EXERCISES.map((e) => e.name)])], [workouts]);
   const update = (rid: string, patch: Partial<Row>) => setRows((r) => r.map((x) => (x.id === rid ? { ...x, ...patch } : x)));
   const addSet = () => setRows((r) => {
     const last = r[r.length - 1];

@@ -8,6 +8,7 @@ import { Button, Card, Chip, s } from '@/components/ui';
 import { beep, confirm, tap, unlockAudio } from '@/lib/platform';
 import { uid, useStore, type LiveSet } from '@/lib/store';
 import { localISODate, validateWorkout } from '@/lib/stats';
+import { EXERCISES, exerciseByName, isTimed } from '@/lib/library';
 import { colors, mono } from '@/lib/theme';
 
 const REST_OPTIONS = [0, 60, 90, 120, 180];
@@ -48,7 +49,7 @@ export default function LiveWorkout() {
     lastBeep.current = restLeft;
   }, [restLeft]);
 
-  const names = useMemo(() => [...new Set(workouts.flatMap((w) => w.sets.map((x) => x.exercise.trim())))], [workouts]);
+  const names = useMemo(() => [...new Set([...workouts.flatMap((w) => w.sets.map((x) => x.exercise.trim())), ...EXERCISES.map((e) => e.name)])], [workouts]);
   const [focused, setFocused] = useState<string | null>(null);
 
   if (!live) return null;
@@ -60,11 +61,12 @@ export default function LiveWorkout() {
   const toggle = (set: LiveSet) => {
     unlockAudio();
     const nowDone = !set.done;
+    const rest = settings.restDefault ? set.rest ?? settings.restDefault : 0;
     tap(nowDone ? 'success' : 'light');
     setLive((l) => l && {
       ...l,
       sets: l.sets.map((x) => (x.id === set.id ? { ...x, done: nowDone } : x)),
-      ...(nowDone && settings.restDefault ? { restEndsAt: Date.now() + settings.restDefault * 1000, restTotal: settings.restDefault } : {}),
+      ...(nowDone && rest ? { restEndsAt: Date.now() + rest * 1000, restTotal: rest } : {}),
     });
   };
 
@@ -105,12 +107,12 @@ export default function LiveWorkout() {
       <KeepAwake />
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line, gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel="Minimize workout">
+          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Minimize workout">
             <Ionicons name="chevron-down" size={26} color={colors.muted} />
           </Pressable>
           <TextInput value={live.title} onChangeText={(t) => setLive((l) => l && { ...l, title: t })} placeholder="Workout name" placeholderTextColor={colors.dim}
             style={{ flex: 1, color: colors.text, fontSize: 20, fontWeight: '800' }} />
-          <Pressable onPress={discard} hitSlop={12} accessibilityLabel="Discard workout">
+          <Pressable onPress={discard} hitSlop={12} accessibilityRole="button" accessibilityLabel="Discard workout">
             <Ionicons name="trash-outline" size={22} color={colors.danger} />
           </Pressable>
         </View>
@@ -129,13 +131,33 @@ export default function LiveWorkout() {
             const q = set.exercise.trim().toLowerCase();
             const suggestions = focused === set.id && q ? names.filter((n) => n.toLowerCase().includes(q) && n.toLowerCase() !== q).slice(0, 4) : [];
             const newExercise = i === 0 || live.sets[i - 1].exercise.trim().toLowerCase() !== q;
+            const info = newExercise ? exerciseByName(set.exercise) : undefined;
             return (
               <View key={set.id} style={{ gap: 6, marginTop: newExercise && i ? 8 : 0 }}>
+                {newExercise && (set.target || info) ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 2 }}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: colors.text, fontSize: 14, fontWeight: '700' }} numberOfLines={1}>{set.exercise}</Text>
+                      {set.target ? (
+                        <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={1}>
+                          Goal {set.target}{isTimed(set.target) ? '' : ' reps'}{set.rest ? ` · ${set.rest}s rest` : ''}
+                        </Text>
+                      ) : null}
+                    </View>
+                    {info ? (
+                      <Pressable onPress={() => router.push(`/exercise/${info.id}`)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`How to do ${info.name}`}
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <Ionicons name="information-circle-outline" size={16} color={colors.lime} />
+                        <Text style={{ color: colors.lime, fontSize: 12, fontWeight: '700' }}>How to</Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                ) : null}
                 <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', opacity: set.done ? 0.6 : 1 }}>
                   <TextInput style={[s.input, { flex: 1, minWidth: 0, paddingVertical: 10 }]} placeholder="Exercise" placeholderTextColor={colors.dim} value={set.exercise}
                     onFocus={() => setFocused(set.id)} onBlur={() => setTimeout(() => setFocused((f) => (f === set.id ? null : f)), 150)}
                     onChangeText={(t) => patchSet(set.id, { exercise: t })} />
-                  <TextInput style={[s.input, { width: 54, textAlign: 'center', paddingVertical: 10 }]} placeholder="reps" placeholderTextColor={colors.dim} value={set.reps} keyboardType="number-pad" onChangeText={(t) => patchSet(set.id, { reps: t })} />
+                  <TextInput style={[s.input, { width: 54, textAlign: 'center', paddingVertical: 10 }]} placeholder={set.target && isTimed(set.target) ? 'sec' : 'reps'} placeholderTextColor={colors.dim} value={set.reps} keyboardType="number-pad" onChangeText={(t) => patchSet(set.id, { reps: t })} />
                   <TextInput style={[s.input, { width: 64, textAlign: 'center', paddingVertical: 10 }]} placeholder={settings.unit} placeholderTextColor={colors.dim} value={set.weight} keyboardType="decimal-pad" onChangeText={(t) => patchSet(set.id, { weight: t })} />
                   <Pressable onPress={() => toggle(set)} accessibilityRole="checkbox" accessibilityState={{ checked: set.done }} accessibilityLabel={`Set ${i + 1} done`}
                     style={{ width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: set.done ? colors.lime : colors.panel2, borderWidth: 1, borderColor: set.done ? colors.lime : colors.line }}>
@@ -157,6 +179,7 @@ export default function LiveWorkout() {
         </Card>
 
         <Text style={[s.label, { marginBottom: 0 }]}>Rest timer</Text>
+        {live.sets.some((x) => x.rest) ? <Text style={{ color: colors.dim, fontSize: 12, marginTop: -6 }}>Library workouts use each exercise’s own rest time. Off turns rest off.</Text> : null}
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           {REST_OPTIONS.map((sec) => (
             <Chip key={sec} label={sec ? `${sec / 60 >= 1 && sec % 60 === 0 ? `${sec / 60} min` : `${sec}s`}` : 'Off'} active={settings.restDefault === sec} onPress={() => updateSettings({ restDefault: sec })} />
