@@ -84,8 +84,9 @@ export default function Settings() {
 
       <SectionTitle>Profile</SectionTitle>
       <Card style={{ gap: 10 }}>
-        <Text style={p}>Your height, age and body weight log. They show on Home{guest ? '' : ' and sync with your account'}.</Text>
+        <Text style={p}>Your height, age, weight log and measurements. They show on Home{guest ? '' : ' and sync with your account'}.</Text>
         <Button label="Edit profile" icon="person-outline" variant="ghost" onPress={() => router.push('/profile')} />
+        <Button label="Progress photos" icon="images-outline" variant="ghost" onPress={() => router.push('/photos')} />
       </Card>
 
       <SectionTitle>Tools</SectionTitle>

@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { LineChart } from '@/components/charts';
@@ -67,6 +68,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen back title="Profile" subtitle="Your personal stats. Shown on Home.">
+      <Button label="Progress photos" icon="images-outline" variant="ghost" onPress={() => router.push('/photos')} />
       <Card style={{ padding: 0 }}>
         <CardHeader title="Body" />
         <View style={{ padding: 16, gap: 12 }}>

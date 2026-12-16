@@ -44,6 +44,7 @@ Offline edits queue up and sync later. Deleted workouts become rows with `delete
 | `src/lib/custom.ts`, `src/app/plan-edit.tsx` | Custom workouts (same shape as library plans) and their editor |
 | `src/lib/schedule.ts`, `src/app/planner.tsx`, `src/components/TodayPlan.tsx` | Weekly plan and the Home "Today's Plan" card |
 | `src/lib/quotes.ts` | Daily quote under the Home greeting |
+| `src/lib/photos.ts`, `src/app/photos.tsx` | Progress photos: device-only IndexedDB (web), shrunk to 1280px JPEG; not synced or backed up |
 | `src/app/profile.tsx`, `src/components/ProfileCard.tsx` | Profile editor and its Home card |
 | `src/lib/training.ts`, `src/app/plates.tsx` | Plate math, rep-goal progression tips (shown in the live workout), plate calculator screen |
 | `src/lib/sync.ts` | Pure sync helpers (diffing, merging, tombstones), tested in `tests/sync.test.ts` |
