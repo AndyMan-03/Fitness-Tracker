@@ -88,6 +88,11 @@ export default function Settings() {
         <Button label="Edit profile" icon="person-outline" variant="ghost" onPress={() => router.push('/profile')} />
       </Card>
 
+      <SectionTitle>Tools</SectionTitle>
+      <Card style={{ gap: 10 }}>
+        <Button label="Plate calculator" icon="disc-outline" variant="ghost" onPress={() => router.push('/plates')} />
+      </Card>
+
       <SectionTitle>Apple Health</SectionTitle>
       <Card style={{ gap: 12 }}>
         <Text style={p}>Bring in workouts from your Apple Watch and other apps. Run it again any time — workouts already imported are skipped.</Text>

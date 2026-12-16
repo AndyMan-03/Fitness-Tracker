@@ -10,6 +10,7 @@ import { uid, useStore, type LiveSet } from '@/lib/store';
 import { localISODate, validateWorkout } from '@/lib/stats';
 import { EXERCISES, exerciseByName, isTimed } from '@/lib/library';
 import { colors, mono } from '@/lib/theme';
+import { progressionTip } from '@/lib/training';
 
 const REST_OPTIONS = [0, 60, 90, 120, 180];
 
@@ -132,6 +133,10 @@ export default function LiveWorkout() {
             const suggestions = focused === set.id && q ? names.filter((n) => n.toLowerCase().includes(q) && n.toLowerCase() !== q).slice(0, 4) : [];
             const newExercise = i === 0 || live.sets[i - 1].exercise.trim().toLowerCase() !== q;
             const info = newExercise ? exerciseByName(set.exercise) : undefined;
+            const tip = newExercise ? progressionTip(workouts, set.exercise, set.target, settings.unit) : null;
+            const sameExercise = live.sets.filter((x) => x.exercise.trim().toLowerCase() === q && !x.done);
+            const useTip = () => tip && setLive((l) => l && { ...l, sets: l.sets.map((x) => (sameExercise.some((y) => y.id === x.id) ? { ...x, weight: String(tip.to) } : x)) });
+            const tipUsed = tip && sameExercise.every((x) => Number(x.weight) >= tip.to);
             return (
               <View key={set.id} style={{ gap: 6, marginTop: newExercise && i ? 8 : 0 }}>
                 {newExercise && (set.target || info) ? (
@@ -144,6 +149,13 @@ export default function LiveWorkout() {
                         </Text>
                       ) : null}
                     </View>
+                    {Number(set.weight) > 0 && /barbell/i.test(info?.equipment ?? set.exercise) ? (
+                      <Pressable onPress={() => router.push(`/plates?weight=${set.weight}`)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Plates for ${set.weight} ${settings.unit}`}
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <Ionicons name="disc-outline" size={15} color={colors.blue} />
+                        <Text style={{ color: colors.blue, fontSize: 12, fontWeight: '700' }}>Plates</Text>
+                      </Pressable>
+                    ) : null}
                     {info ? (
                       <Pressable onPress={() => router.push(`/exercise/${info.id}`)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`How to do ${info.name}`}
                         style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -152,6 +164,16 @@ export default function LiveWorkout() {
                       </Pressable>
                     ) : null}
                   </View>
+                ) : null}
+                {tip && !tipUsed ? (
+                  <Pressable onPress={useTip} accessibilityRole="button" accessibilityLabel={`Use ${tip.to} ${settings.unit}`}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.limeBg, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10 }}>
+                    <Ionicons name="trending-up" size={16} color={colors.lime} />
+                    <Text style={{ flex: 1, color: colors.text, fontSize: 13 }}>
+                      You hit every rep at {tip.from} {settings.unit} last time. Try {tip.to} {settings.unit}.
+                    </Text>
+                    <Text style={{ color: colors.lime, fontSize: 13, fontWeight: '800' }}>Use</Text>
+                  </Pressable>
                 ) : null}
                 <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', opacity: set.done ? 0.6 : 1 }}>
                   <TextInput style={[s.input, { flex: 1, minWidth: 0, paddingVertical: 10 }]} placeholder="Exercise" placeholderTextColor={colors.dim} value={set.exercise}
