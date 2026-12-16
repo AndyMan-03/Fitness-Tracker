@@ -33,6 +33,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build:web
+        env:
+          # Public by design: row level security protects each user's data.
+          EXPO_PUBLIC_SUPABASE_URL: https://wfqsfrgdcfetrcemipql.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_o7Ltq9Vor6oyjpURY_v_qw_egIVFlyF
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
