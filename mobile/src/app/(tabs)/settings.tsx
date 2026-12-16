@@ -1,0 +1,95 @@
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+import { Button, Card, Chip, Screen, SectionTitle } from '@/components/ui';
+import { importHealthExport } from '@/lib/health';
+import { confirm, isWeb, pickFile, shareOrDownload } from '@/lib/platform';
+import { useStore } from '@/lib/store';
+import { localISODate } from '@/lib/stats';
+import { colors } from '@/lib/theme';
+
+const p = { color: colors.muted, fontSize: 14, lineHeight: 21 } as const;
+const step = { color: colors.text, fontSize: 14, lineHeight: 22 } as const;
+
+export default function Settings() {
+  const { workouts, settings, updateSettings, importWorkouts, removeHealthWorkouts, restoreBackup, celebrate } = useStore();
+  const [progress, setProgress] = useState<number | null>(null);
+  const healthCount = workouts.filter((w) => w.source === 'health').length;
+
+  const importHealth = async () => {
+    const file = await pickFile('.zip,.xml,application/zip,text/xml');
+    if (!file) return;
+    setProgress(0);
+    try {
+      const found = await importHealthExport(file, (f) => setProgress(f));
+      const added = importWorkouts(found);
+      celebrate(found.length ? `Imported ${added} new ${added === 1 ? 'workout' : 'workouts'} from Apple Health${found.length > added ? ` (${found.length - added} already here)` : ''}` : 'No workouts found in that export.');
+    } catch (e) {
+      celebrate((e as Error).message || 'Could not read that file.');
+    } finally {
+      setProgress(null);
+    }
+  };
+
+  const backup = () => shareOrDownload(`repwise-backup-${localISODate()}.json`, JSON.stringify({ app: 'repwise', version: 1, workouts, settings }, null, 1), 'application/json');
+
+  const restore = async () => {
+    const file = await pickFile('.json,application/json');
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!(await confirm('Restore backup?', 'This replaces every workout on this phone with the ones in the backup.', 'Restore'))) return;
+      const n = restoreBackup(data);
+      celebrate(`Restored ${n} workouts.`);
+    } catch (e) {
+      celebrate((e as Error).message || 'That file is not a RepWise backup.');
+    }
+  };
+
+  return (
+    <Screen title="Settings">
+      <SectionTitle>Apple Health</SectionTitle>
+      <Card style={{ gap: 12 }}>
+        <Text style={p}>Bring in workouts from your Apple Watch and other apps. Run it again any time — workouts already imported are skipped.</Text>
+        <View style={{ gap: 4 }}>
+          <Text style={step}>1. Open the Health app and tap your picture (top right).</Text>
+          <Text style={step}>2. Tap Export All Health Data, then Export.</Text>
+          <Text style={step}>3. Choose Save to Files.</Text>
+          <Text style={step}>4. Come back here, tap Import and pick export.zip.</Text>
+        </View>
+        {isWeb ? (
+          <Button label={progress === null ? 'Import Apple Health export' : `Reading… ${Math.round(progress * 100)}%`} icon="heart" onPress={importHealth} disabled={progress !== null} />
+        ) : (
+          <Text style={p}>Import is available in the web version.</Text>
+        )}
+        <Text style={{ color: colors.dim, fontSize: 12 }}>
+          {healthCount} imported {healthCount === 1 ? 'workout' : 'workouts'}
+          {settings.lastHealthImport ? ` · last import ${new Date(settings.lastHealthImport).toLocaleDateString()}` : ''}
+        </Text>
+        {healthCount ? (
+          <Button label="Remove imported workouts" variant="danger" icon="trash-outline"
+            onPress={async () => (await confirm('Remove imports?', `Delete the ${healthCount} workouts imported from Apple Health? Workouts you logged in RepWise stay.`, 'Remove')) && removeHealthWorkouts()} />
+        ) : null}
+      </Card>
+
+      <SectionTitle>Units</SectionTitle>
+      <Card style={{ gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Chip label="Pounds (lb)" active={settings.unit === 'lb'} onPress={() => updateSettings({ unit: 'lb' })} />
+          <Chip label="Kilograms (kg)" active={settings.unit === 'kg'} onPress={() => updateSettings({ unit: 'kg' })} />
+        </View>
+        <Text style={{ color: colors.dim, fontSize: 12 }}>Only changes the label. Numbers are not converted.</Text>
+      </Card>
+
+      <SectionTitle>Backup</SectionTitle>
+      <Card style={{ gap: 10 }}>
+        <Text style={p}>Your workouts live only on this phone. Save a backup to Files or iCloud Drive now and then so you never lose them.</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Button label="Save backup" icon="download-outline" variant="ghost" onPress={backup} style={{ flex: 1 }} />
+          <Button label="Restore" icon="cloud-upload-outline" variant="ghost" onPress={restore} style={{ flex: 1 }} />
+        </View>
+      </Card>
+
+      <Text style={{ color: colors.dim, fontSize: 12, textAlign: 'center', marginTop: 8 }}>RepWise · {workouts.length} workouts on this device</Text>
+    </Screen>
+  );
+}

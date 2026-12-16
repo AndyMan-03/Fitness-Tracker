@@ -45,3 +45,19 @@ Keep the PowerShell window open while using the app. Workout data is written to 
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest
 ```
+
+## iPhone app (`mobile/`)
+
+A free, installable version for your phone, built with Expo and published to GitHub Pages as a home-screen web app.
+Workouts are stored on the phone; Settings has Apple Health export import and backup/restore.
+
+```
+cd mobile
+npm install
+npm test            # stats + Apple Health import tests
+npx expo start --web
+npm run build:web   # production build in mobile/dist
+```
+
+Pushing to `main` deploys it via `.github/workflows/pages.yml`. On the iPhone, open the Pages URL in Safari,
+tap Share → Add to Home Screen.

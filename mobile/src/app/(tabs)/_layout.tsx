@@ -1,0 +1,29 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Tabs } from 'expo-router';
+import type { ColorValue } from 'react-native';
+import { colors } from '@/lib/theme';
+import type { IconName } from '@/components/ui';
+
+const icon = (name: IconName) => function TabIcon({ color }: { color: ColorValue }) {
+  return <Ionicons name={name} size={24} color={color as string} />;
+};
+
+export default function TabsLayout() {
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.lime,
+        tabBarInactiveTintColor: colors.dim,
+        tabBarStyle: { backgroundColor: colors.panel, borderTopColor: colors.line },
+        sceneStyle: { backgroundColor: colors.bg },
+      }}
+    >
+      <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: icon('flash') }} />
+      <Tabs.Screen name="history" options={{ title: 'History', tabBarIcon: icon('time') }} />
+      <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: icon('trending-up') }} />
+      <Tabs.Screen name="awards" options={{ title: 'Awards', tabBarIcon: icon('trophy') }} />
+      <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: icon('settings-sharp') }} />
+    </Tabs>
+  );
+}
