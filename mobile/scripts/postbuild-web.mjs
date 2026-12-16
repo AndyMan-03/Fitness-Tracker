@@ -1,4 +1,4 @@
-// After `expo export --platform web`: precache every file in the service worker so the app works offline
+// After `expo export --platform web`: precache every file except exercise photos in the service worker so the app works offline
 // from the first launch, and add a 404.html so GitHub Pages serves the app for deep links.
 import { createHash } from 'node:crypto';
 import { copyFileSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ const files = [];
   }
 })(dist);
 
-const assets = files.filter((f) => !['sw.js', 'metadata.json', '404.html', 'index.html'].includes(f) && !f.endsWith('.map'));
+const assets = files.filter((f) => !['sw.js', 'metadata.json', '404.html', 'index.html'].includes(f) && !f.endsWith('.map') && !f.startsWith('library/photos/'));
 const hash = createHash('sha256');
 for (const f of assets.sort()) hash.update(f).update(readFileSync(join(dist, f)));
 hash.update(readFileSync(join(dist, 'index.html')));

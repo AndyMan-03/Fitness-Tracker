@@ -60,6 +60,7 @@ export function PlanCard({ plan, timesDone }: { plan: LibraryPlan; timesDone?: n
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={title} numberOfLines={1}>{plan.name}</Text>
         <Text style={sub}>{pretty(plan.level)} · {plan.minutes} min · {plan.blocks.length} exercises</Text>
+        {plan.program ? <Text style={[sub, { color: colors.lime }]} numberOfLines={1}>{plan.program}</Text> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Ionicons name={focusIcon(plan.focus)} size={12} color={colors.lime} />
           <Text style={[sub, { color: colors.dim }]} numberOfLines={1}>{pretty(plan.focus)} · {equipmentSummary(plan.equipment)}</Text>

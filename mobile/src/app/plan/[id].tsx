@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { ExerciseArt, Pill, focusIcon } from '@/components/library';
 import { Button, Card, Empty, Screen, SectionTitle, Stat, s } from '@/components/ui';
 import { equipmentSummary, exerciseById, planById, planSets, pretty } from '@/lib/library';
@@ -21,7 +21,7 @@ export default function PlanScreen() {
   const timesDone = workouts.filter((w) => w.title === plan.name).length;
 
   return (
-    <Screen back title={plan.name} subtitle={`${pretty(plan.level)} · about ${plan.minutes} min`}>
+    <Screen back title={plan.name} subtitle={`${plan.program ? `${plan.program} · ` : ''}${pretty(plan.level)} · about ${plan.minutes} min`}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Pill icon={focusIcon(plan.focus)} label={pretty(plan.focus)} />
         <Pill icon="barbell-outline" label={equipmentSummary(plan.equipment)} />
@@ -35,7 +35,14 @@ export default function PlanScreen() {
       {plan.notes ? (
         <Card style={{ flexDirection: 'row', gap: 10 }}>
           <Ionicons name="information-circle-outline" size={20} color={colors.lime} />
-          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 21, flex: 1 }}>{plan.notes}</Text>
+          <View style={{ flex: 1, gap: 8 }}>
+            <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 21 }}>{plan.notes}</Text>
+            {plan.source ? (
+              <Text onPress={() => Linking.openURL(plan.source!.url)} accessibilityRole="link" style={{ color: colors.lime, fontSize: 13, fontWeight: '600' }}>
+                Source: {plan.source.title}
+              </Text>
+            ) : null}
+          </View>
         </Card>
       ) : null}
 
@@ -51,7 +58,7 @@ export default function PlanScreen() {
               <ExerciseArt id={ex.id} image={ex.image} label={ex.name} width={84} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={s.rowTitle} numberOfLines={1}>{ex.name}</Text>
-                <Text style={s.rowSub}>{b.sets} × {b.target} · {b.rest}s rest</Text>
+                <Text style={s.rowSub}>{b.sets} × {b.target} · {b.rest ? `${b.rest}s rest` : 'Superset with next'}</Text>
                 {prev ? <Text style={[s.rowSub, { color: colors.lime }]}>Last: {prev.reps}{prev.weight ? ` × ${prev.weight} ${settings.unit}` : ''}</Text> : null}
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.dim} />

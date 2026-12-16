@@ -1,6 +1,7 @@
 // Downloads exercise photos from the public-domain free-exercise-db (github.com/yuhonas/free-exercise-db):
 //   node scripts/import-photos.mjs
-// scripts/exercise-photos.json maps each library exercise id to a free-exercise-db id. Exercises without a
+// scripts/exercise-photos.json (and the `photo` field in scripts/healthline-programs.json) maps each exercise id
+// to a free-exercise-db id. Exercises without a
 // good match are left out and keep their drawn card. Writes public/library/photos/<id>-0.jpg (start) and
 // <id>-1.jpg (finish), plus src/data/photos.ts.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,6 +10,7 @@ import { join } from 'node:path';
 const RAW = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main';
 const root = new URL('..', import.meta.url).pathname;
 const map = JSON.parse(readFileSync(join(root, 'scripts/exercise-photos.json'), 'utf8'));
+for (const { id, photo } of JSON.parse(readFileSync(join(root, 'scripts/healthline-programs.json'), 'utf8')).exercises) map[id] = photo;
 const db = new Map((await (await fetch(`${RAW}/dist/exercises.json`)).json()).map((e) => [e.id, e]));
 
 const outDir = join(root, 'public/library/photos');

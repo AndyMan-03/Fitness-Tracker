@@ -1,5 +1,7 @@
 // Offline support: pages are network-first (so updates arrive), assets are cache-first.
 const CACHE = 'repwise-v1';
+// Exercise photos are too big to precache; they're cached as you view them and kept across updates.
+const PHOTO_CACHE = 'repwise-photos';
 const scope = self.registration.scope;
 const PRECACHE = [];
 
@@ -8,7 +10,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== PHOTO_CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (event) => {
@@ -22,9 +24,10 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+  const cache = request.url.includes('/library/photos/') ? PHOTO_CACHE : CACHE;
   event.respondWith(
     caches.match(request).then((hit) => hit || fetch(request).then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(request, copy)); }
+      if (res.ok) { const copy = res.clone(); caches.open(cache).then((c) => c.put(request, copy)); }
       return res;
     })),
   );

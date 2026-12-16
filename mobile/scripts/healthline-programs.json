@@ -1,0 +1,1118 @@
+{
+ "source": {
+  "title": "Workout Routines for Men: How to Reach Your Fitness Goals (Healthline)",
+  "url": "https://www.healthline.com/nutrition/workout-routine-for-men"
+ },
+ "exercises": [
+  {
+   "id": "dumbbell_squat",
+   "name": "Dumbbell Squat",
+   "category": "legs",
+   "photo": "Dumbbell_Squat"
+  },
+  {
+   "id": "dumbbell_forward_lunge",
+   "name": "Dumbbell Lunge",
+   "category": "legs",
+   "photo": "Dumbbell_Lunges"
+  },
+  {
+   "id": "dumbbell_upright_row",
+   "name": "Dumbbell Upright Row",
+   "category": "shoulders",
+   "photo": "Standing_Dumbbell_Upright_Row"
+  },
+  {
+   "id": "seated_calf_raise",
+   "name": "Seated Calf Raise",
+   "category": "legs",
+   "photo": "Seated_Calf_Raise"
+  },
+  {
+   "id": "crunch_legs_elevated",
+   "name": "Crunch with Legs Elevated",
+   "category": "core",
+   "photo": "Crunch_-_Legs_On_Exercise_Ball"
+  },
+  {
+   "id": "dumbbell_pullover",
+   "name": "Dumbbell Pullover",
+   "category": "chest",
+   "photo": "Bent-Arm_Dumbbell_Pullover"
+  },
+  {
+   "id": "alternating_curl",
+   "name": "Alternating Biceps Curl",
+   "category": "arms",
+   "photo": "Dumbbell_Alternate_Bicep_Curl"
+  },
+  {
+   "id": "seated_dumbbell_curl",
+   "name": "Seated Dumbbell Curl",
+   "category": "arms",
+   "photo": "Seated_Dumbbell_Curl"
+  },
+  {
+   "id": "concentration_curl",
+   "name": "Concentration Curl",
+   "category": "arms",
+   "photo": "Concentration_Curls"
+  },
+  {
+   "id": "barbell_squat",
+   "name": "Barbell Back Squat",
+   "category": "legs",
+   "photo": "Barbell_Squat"
+  },
+  {
+   "id": "barbell_bench_press",
+   "name": "Barbell Bench Press",
+   "category": "chest",
+   "photo": "Barbell_Bench_Press_-_Medium_Grip"
+  },
+  {
+   "id": "seated_cable_row",
+   "name": "Seated Cable Row",
+   "category": "back",
+   "photo": "Seated_Cable_Rows"
+  },
+  {
+   "id": "seated_dumbbell_press",
+   "name": "Seated Dumbbell Shoulder Press",
+   "category": "shoulders",
+   "photo": "Seated_Dumbbell_Press"
+  },
+  {
+   "id": "rope_pushdown",
+   "name": "Rope Triceps Pushdown",
+   "category": "arms",
+   "photo": "Triceps_Pushdown_-_Rope_Attachment"
+  },
+  {
+   "id": "barbell_deadlift",
+   "name": "Barbell Deadlift",
+   "category": "back",
+   "photo": "Barbell_Deadlift"
+  },
+  {
+   "id": "pull_up",
+   "name": "Pull-Up",
+   "category": "back",
+   "photo": "Pullups"
+  },
+  {
+   "id": "lat_pulldown",
+   "name": "Lat Pulldown",
+   "category": "back",
+   "photo": "Wide-Grip_Lat_Pulldown"
+  },
+  {
+   "id": "incline_dumbbell_press",
+   "name": "Incline Dumbbell Press",
+   "category": "chest",
+   "photo": "Incline_Dumbbell_Press"
+  },
+  {
+   "id": "machine_shoulder_press",
+   "name": "Machine Shoulder Press",
+   "category": "shoulders",
+   "photo": "Machine_Shoulder_Military_Press"
+  },
+  {
+   "id": "reverse_machine_fly",
+   "name": "Reverse Machine Fly",
+   "category": "shoulders",
+   "photo": "Reverse_Machine_Flyes"
+  },
+  {
+   "id": "leg_press",
+   "name": "Leg Press",
+   "category": "legs",
+   "photo": "Leg_Press"
+  },
+  {
+   "id": "t_bar_row",
+   "name": "T-Bar Row",
+   "category": "back",
+   "photo": "T-Bar_Row_with_Handle"
+  },
+  {
+   "id": "one_arm_shoulder_press",
+   "name": "One-Arm Dumbbell Shoulder Press",
+   "category": "shoulders",
+   "photo": "Dumbbell_One-Arm_Shoulder_Press"
+  },
+  {
+   "id": "decline_crunch",
+   "name": "Decline Crunch",
+   "category": "core",
+   "photo": "Decline_Crunch"
+  },
+  {
+   "id": "barbell_row",
+   "name": "Bent-Over Barbell Row",
+   "category": "back",
+   "photo": "Bent_Over_Barbell_Row"
+  },
+  {
+   "id": "dip",
+   "name": "Dip",
+   "category": "chest",
+   "photo": "Dips_-_Triceps_Version"
+  },
+  {
+   "id": "lying_triceps_extension",
+   "name": "Lying Dumbbell Triceps Extension",
+   "category": "arms",
+   "photo": "Lying_Dumbbell_Tricep_Extension"
+  },
+  {
+   "id": "incline_dumbbell_curl",
+   "name": "Incline Dumbbell Curl",
+   "category": "arms",
+   "photo": "Incline_Dumbbell_Curl"
+  },
+  {
+   "id": "leg_extension",
+   "name": "Leg Extension",
+   "category": "legs",
+   "photo": "Leg_Extensions"
+  },
+  {
+   "id": "leg_press_calf_raise",
+   "name": "Calf Press on Leg Press",
+   "category": "legs",
+   "photo": "Calf_Press_On_The_Leg_Press_Machine"
+  },
+  {
+   "id": "barbell_overhead_press",
+   "name": "Barbell Overhead Press",
+   "category": "shoulders",
+   "photo": "Standing_Military_Press"
+  },
+  {
+   "id": "one_arm_cable_row",
+   "name": "One-Arm Cable Row",
+   "category": "back",
+   "photo": "Seated_One-arm_Cable_Pulley_Rows"
+  },
+  {
+   "id": "cable_lateral_raise",
+   "name": "Cable Lateral Raise",
+   "category": "shoulders",
+   "photo": "Cable_Seated_Lateral_Raise"
+  },
+  {
+   "id": "face_pull",
+   "name": "Face Pull",
+   "category": "shoulders",
+   "photo": "Face_Pull"
+  },
+  {
+   "id": "dumbbell_shrug",
+   "name": "Dumbbell Shrug",
+   "category": "back",
+   "photo": "Dumbbell_Shrug"
+  },
+  {
+   "id": "seated_triceps_extension",
+   "name": "Seated Overhead Triceps Extension",
+   "category": "arms",
+   "photo": "Seated_Triceps_Press"
+  },
+  {
+   "id": "machine_preacher_curl",
+   "name": "Machine Preacher Curl",
+   "category": "arms",
+   "photo": "Machine_Preacher_Curls"
+  },
+  {
+   "id": "barbell_hip_thrust",
+   "name": "Barbell Hip Thrust",
+   "category": "legs",
+   "photo": "Barbell_Hip_Thrust"
+  },
+  {
+   "id": "lying_leg_curl",
+   "name": "Lying Leg Curl",
+   "category": "legs",
+   "photo": "Lying_Leg_Curls"
+  },
+  {
+   "id": "roman_chair_leg_raise",
+   "name": "Roman Chair Leg Raise",
+   "category": "core",
+   "photo": "Knee_Hip_Raise_On_Parallel_Bars"
+  },
+  {
+   "id": "cable_curl",
+   "name": "Standing Cable Curl",
+   "category": "arms",
+   "photo": "Standing_Biceps_Cable_Curl"
+  },
+  {
+   "id": "cable_crossover",
+   "name": "Cable Crossover",
+   "category": "chest",
+   "photo": "Cable_Crossover"
+  },
+  {
+   "id": "hyperextension",
+   "name": "Back Extension",
+   "category": "back",
+   "photo": "Hyperextensions_Back_Extensions"
+  },
+  {
+   "id": "barbell_shrug",
+   "name": "Barbell Shrug",
+   "category": "back",
+   "photo": "Barbell_Shrug"
+  },
+  {
+   "id": "machine_fly",
+   "name": "Machine Fly",
+   "category": "chest",
+   "photo": "Butterfly"
+  },
+  {
+   "id": "rope_overhead_extension",
+   "name": "Rope Overhead Triceps Extension",
+   "category": "arms",
+   "photo": "Cable_Rope_Overhead_Triceps_Extension"
+  },
+  {
+   "id": "front_squat",
+   "name": "Barbell Front Squat",
+   "category": "legs",
+   "photo": "Front_Barbell_Squat"
+  },
+  {
+   "id": "glute_ham_raise",
+   "name": "Glute-Ham Raise",
+   "category": "legs",
+   "photo": "Glute_Ham_Raise"
+  },
+  {
+   "id": "hanging_leg_raise",
+   "name": "Hanging Leg Raise",
+   "category": "core",
+   "photo": "Hanging_Leg_Raise"
+  }
+ ],
+ "plans": [
+  {
+   "id": "hl_home_1",
+   "name": "Home Day 1: Legs, Shoulders & Abs",
+   "program": "Healthline home",
+   "focus": "full_body",
+   "level": "beginner",
+   "notes": "Healthline home program: dumbbells and a flat bench. Rest 60–90 seconds between sets. Add cardio between sessions if your goal is weight loss.",
+   "blocks": [
+    {
+     "exerciseId": "dumbbell_squat",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_overhead_press",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_forward_lunge",
+     "sets": 2,
+     "target": "8–10 / leg",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_upright_row",
+     "sets": 2,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_deadlift",
+     "sets": 2,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "lateral_raise",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "seated_calf_raise",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "crunch_legs_elevated",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_home_2",
+   "name": "Home Day 2: Chest & Back",
+   "program": "Healthline home",
+   "focus": "upper_body",
+   "level": "beginner",
+   "notes": "Healthline home program: dumbbells and a flat bench. Rest 60–90 seconds between sets. Add cardio between sessions if your goal is weight loss. Floor press works in place of bench press.",
+   "blocks": [
+    {
+     "exerciseId": "dumbbell_bench_press",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "bent_over_row",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_fly",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "one_arm_row",
+     "sets": 3,
+     "target": "6–8 / arm",
+     "rest": 75
+    },
+    {
+     "exerciseId": "push_up",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_pullover",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_home_3",
+   "name": "Home Day 3: Arms & Abs",
+   "program": "Healthline home",
+   "focus": "upper_body",
+   "level": "beginner",
+   "notes": "Healthline home program: dumbbells and a flat bench. Rest 60–90 seconds between sets. Add cardio between sessions if your goal is weight loss.",
+   "blocks": [
+    {
+     "exerciseId": "alternating_curl",
+     "sets": 3,
+     "target": "8–10 / arm",
+     "rest": 75
+    },
+    {
+     "exerciseId": "overhead_triceps_extension",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "seated_dumbbell_curl",
+     "sets": 2,
+     "target": "10–12 / arm",
+     "rest": 75
+    },
+    {
+     "exerciseId": "chair_dip",
+     "sets": 2,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "concentration_curl",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "triceps_kickback",
+     "sets": 3,
+     "target": "8–10 / arm",
+     "rest": 75
+    },
+    {
+     "exerciseId": "plank",
+     "sets": 3,
+     "target": "30 sec",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_beg_1",
+   "name": "Beginner Gym Day 1: Full Body",
+   "program": "Healthline beginner",
+   "focus": "full_body",
+   "level": "beginner",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank.",
+   "blocks": [
+    {
+     "exerciseId": "barbell_squat",
+     "sets": 3,
+     "target": "5",
+     "rest": 150
+    },
+    {
+     "exerciseId": "barbell_bench_press",
+     "sets": 3,
+     "target": "5",
+     "rest": 150
+    },
+    {
+     "exerciseId": "seated_cable_row",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "seated_dumbbell_press",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "rope_pushdown",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "lateral_raise",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "seated_calf_raise",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "plank",
+     "sets": 3,
+     "target": "30 sec",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_beg_2",
+   "name": "Beginner Gym Day 2: Full Body",
+   "program": "Healthline beginner",
+   "focus": "full_body",
+   "level": "beginner",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank. Lat pulldowns work in place of pull-ups.",
+   "blocks": [
+    {
+     "exerciseId": "barbell_deadlift",
+     "sets": 3,
+     "target": "5",
+     "rest": 150
+    },
+    {
+     "exerciseId": "pull_up",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "incline_dumbbell_press",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "machine_shoulder_press",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_curl",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "reverse_machine_fly",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "calf_raise",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_beg_3",
+   "name": "Beginner Gym Day 3: Full Body",
+   "program": "Healthline beginner",
+   "focus": "full_body",
+   "level": "beginner",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank.",
+   "blocks": [
+    {
+     "exerciseId": "leg_press",
+     "sets": 3,
+     "target": "5",
+     "rest": 150
+    },
+    {
+     "exerciseId": "t_bar_row",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_fly",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "one_arm_shoulder_press",
+     "sets": 3,
+     "target": "6–8 / arm",
+     "rest": 75
+    },
+    {
+     "exerciseId": "overhead_triceps_extension",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "front_raise",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "seated_calf_raise",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "decline_crunch",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_int_1",
+   "name": "Intermediate Day 1: Upper Body",
+   "program": "Healthline intermediate",
+   "focus": "upper_body",
+   "level": "intermediate",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank. To push harder, go to your limit on the last set. Lat pulldowns work in place of pull-ups.",
+   "blocks": [
+    {
+     "exerciseId": "barbell_bench_press",
+     "sets": 4,
+     "target": "6–8",
+     "rest": 150
+    },
+    {
+     "exerciseId": "barbell_row",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "seated_dumbbell_press",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dip",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "pull_up",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "lying_triceps_extension",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "incline_dumbbell_curl",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_int_2",
+   "name": "Intermediate Day 2: Lower Body",
+   "program": "Healthline intermediate",
+   "focus": "lower_body",
+   "level": "intermediate",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank. To push harder, go to your limit on the last set.",
+   "blocks": [
+    {
+     "exerciseId": "barbell_squat",
+     "sets": 4,
+     "target": "6–8",
+     "rest": 150
+    },
+    {
+     "exerciseId": "leg_press",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "leg_extension",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_forward_lunge",
+     "sets": 3,
+     "target": "10–12 / leg",
+     "rest": 75
+    },
+    {
+     "exerciseId": "leg_press_calf_raise",
+     "sets": 4,
+     "target": "12–15",
+     "rest": 75
+    },
+    {
+     "exerciseId": "decline_crunch",
+     "sets": 4,
+     "target": "12–15",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_int_3",
+   "name": "Intermediate Day 3: Upper Body",
+   "program": "Healthline intermediate",
+   "focus": "upper_body",
+   "level": "intermediate",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank. To push harder, go to your limit on the last set.",
+   "blocks": [
+    {
+     "exerciseId": "barbell_overhead_press",
+     "sets": 4,
+     "target": "6–8",
+     "rest": 150
+    },
+    {
+     "exerciseId": "incline_dumbbell_press",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "one_arm_cable_row",
+     "sets": 3,
+     "target": "10–12 / arm",
+     "rest": 75
+    },
+    {
+     "exerciseId": "cable_lateral_raise",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "face_pull",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_shrug",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "seated_triceps_extension",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "machine_preacher_curl",
+     "sets": 3,
+     "target": "12–15",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_int_4",
+   "name": "Intermediate Day 4: Lower Body",
+   "program": "Healthline intermediate",
+   "focus": "lower_body",
+   "level": "intermediate",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank. To push harder, go to your limit on the last set.",
+   "blocks": [
+    {
+     "exerciseId": "barbell_deadlift",
+     "sets": 4,
+     "target": "6",
+     "rest": 150
+    },
+    {
+     "exerciseId": "barbell_hip_thrust",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_deadlift",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "lying_leg_curl",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "seated_calf_raise",
+     "sets": 4,
+     "target": "12–15",
+     "rest": 75
+    },
+    {
+     "exerciseId": "roman_chair_leg_raise",
+     "sets": 4,
+     "target": "12–15",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_adv_pull_a",
+   "name": "Advanced Pull A",
+   "program": "Healthline advanced",
+   "focus": "upper_body",
+   "level": "advanced",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank. Go to failure on the last set. Superset hammer curls with dumbbell shrugs: one set of each back to back. T-bar rows can be swapped for seated cable rows, and pull-ups for lat pulldowns.",
+   "blocks": [
+    {
+     "exerciseId": "barbell_deadlift",
+     "sets": 5,
+     "target": "5",
+     "rest": 150
+    },
+    {
+     "exerciseId": "pull_up",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "t_bar_row",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "face_pull",
+     "sets": 4,
+     "target": "12–15",
+     "rest": 75
+    },
+    {
+     "exerciseId": "hammer_curl",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 0
+    },
+    {
+     "exerciseId": "dumbbell_shrug",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "cable_curl",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_adv_push_a",
+   "name": "Advanced Push A",
+   "program": "Healthline advanced",
+   "focus": "upper_body",
+   "level": "advanced",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank. Go to failure on the last set. Superset triceps pushdowns with lateral raises: one set of each back to back.",
+   "blocks": [
+    {
+     "exerciseId": "barbell_bench_press",
+     "sets": 5,
+     "target": "5",
+     "rest": 150
+    },
+    {
+     "exerciseId": "seated_dumbbell_press",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "incline_dumbbell_press",
+     "sets": 3,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "rope_pushdown",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 0
+    },
+    {
+     "exerciseId": "lateral_raise",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "cable_crossover",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_adv_legs_a",
+   "name": "Advanced Legs A",
+   "program": "Healthline advanced",
+   "focus": "lower_body",
+   "level": "advanced",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank. Go to failure on the last set.",
+   "blocks": [
+    {
+     "exerciseId": "barbell_squat",
+     "sets": 5,
+     "target": "5",
+     "rest": 150
+    },
+    {
+     "exerciseId": "dumbbell_deadlift",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "leg_press",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "lying_leg_curl",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "seated_calf_raise",
+     "sets": 4,
+     "target": "12–15",
+     "rest": 75
+    },
+    {
+     "exerciseId": "decline_crunch",
+     "sets": 4,
+     "target": "12–15",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_adv_pull_b",
+   "name": "Advanced Pull B",
+   "program": "Healthline advanced",
+   "focus": "upper_body",
+   "level": "advanced",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank. Go to failure on the last set. Superset back extensions with machine preacher curls: one set of each back to back. Add weight to pull-ups if needed.",
+   "blocks": [
+    {
+     "exerciseId": "barbell_row",
+     "sets": 3,
+     "target": "6–8",
+     "rest": 75
+    },
+    {
+     "exerciseId": "pull_up",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "one_arm_row",
+     "sets": 3,
+     "target": "8–10 / arm",
+     "rest": 75
+    },
+    {
+     "exerciseId": "hyperextension",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 0
+    },
+    {
+     "exerciseId": "machine_preacher_curl",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "barbell_shrug",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_curl",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_adv_push_b",
+   "name": "Advanced Push B",
+   "program": "Healthline advanced",
+   "focus": "upper_body",
+   "level": "advanced",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank. Go to failure on the last set. Bench press can be incline or flat. Add weight to dips if needed.",
+   "blocks": [
+    {
+     "exerciseId": "barbell_overhead_press",
+     "sets": 5,
+     "target": "5",
+     "rest": 150
+    },
+    {
+     "exerciseId": "dumbbell_bench_press",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dip",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "cable_lateral_raise",
+     "sets": 4,
+     "target": "10–12 / arm",
+     "rest": 75
+    },
+    {
+     "exerciseId": "machine_fly",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 75
+    },
+    {
+     "exerciseId": "rope_overhead_extension",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 75
+    }
+   ]
+  },
+  {
+   "id": "hl_adv_legs_b",
+   "name": "Advanced Legs B",
+   "program": "Healthline advanced",
+   "focus": "lower_body",
+   "level": "advanced",
+   "notes": "Rest 90–180 seconds on the main lifts and 60–90 seconds on accessories. Pick a weight that leaves about 2 good reps in the tank. Go to failure on the last set. Superset leg extensions with standing calf raises: one set of each back to back.",
+   "blocks": [
+    {
+     "exerciseId": "front_squat",
+     "sets": 5,
+     "target": "5",
+     "rest": 150
+    },
+    {
+     "exerciseId": "glute_ham_raise",
+     "sets": 3,
+     "target": "8–10",
+     "rest": 75
+    },
+    {
+     "exerciseId": "dumbbell_forward_lunge",
+     "sets": 3,
+     "target": "10–12 / leg",
+     "rest": 75
+    },
+    {
+     "exerciseId": "leg_extension",
+     "sets": 4,
+     "target": "10–12",
+     "rest": 0
+    },
+    {
+     "exerciseId": "calf_raise",
+     "sets": 4,
+     "target": "12–15",
+     "rest": 75
+    },
+    {
+     "exerciseId": "hanging_leg_raise",
+     "sets": 4,
+     "target": "12–15",
+     "rest": 75
+    }
+   ]
+  }
+ ]
+}

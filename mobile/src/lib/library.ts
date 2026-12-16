@@ -1,11 +1,12 @@
 import { LIBRARY } from '../data/library.ts';
+import { PROGRAMS } from '../data/programs.ts';
 import type { LibraryExercise, LibraryPlan } from './library-types.ts';
 import { exerciseKey, lastSetFor, type Workout } from './stats.ts';
 
 export type { LibraryBlock, LibraryExercise, LibraryPlan } from './library-types.ts';
 
-export const EXERCISES = LIBRARY.exercises;
-export const PLANS = LIBRARY.plans;
+export const EXERCISES = [...LIBRARY.exercises, ...PROGRAMS.exercises];
+export const PLANS = [...LIBRARY.plans, ...PROGRAMS.plans];
 
 const byId = new Map(EXERCISES.map((e) => [e.id, e]));
 const byName = new Map(EXERCISES.map((e) => [exerciseKey(e.name), e]));
@@ -23,7 +24,9 @@ export const EXERCISE_CATEGORIES = [...new Set(EXERCISES.map((e) => e.category))
 
 export function equipmentSummary(items: string[]): string {
   const needs = [
+    items.some((x) => x.includes('barbell')) && 'Barbell',
     items.some((x) => x.includes('dumbbell')) && 'Dumbbells',
+    items.some((x) => /machine|cable|gym/.test(x)) && 'Gym machines',
     items.some((x) => x.includes('band')) && 'Band',
   ].filter(Boolean);
   return needs.length ? needs.join(' + ') : 'No equipment';
@@ -39,15 +42,26 @@ export const isTimed = (target: string) => /\b(sec|min)/i.test(target);
 
 export type PlannedSet = { exercise: string; reps: string; weight: string; target: string; rest: number };
 
-/** Live-workout sets for a plan, pre-filled from your last time doing each exercise, else the plan's target. */
+/** Live-workout sets for a plan, pre-filled from your last time doing each exercise, else the plan's target.
+ * A block with 0 rest is supersetted with the next block, so their sets alternate. */
 export function planSets(plan: LibraryPlan, history: Workout[]): PlannedSet[] {
-  return plan.blocks.flatMap((block) => {
+  const setsFor = (block: LibraryPlan['blocks'][number]): PlannedSet[] => {
     const exercise = exerciseById(block.exerciseId)?.name ?? block.exerciseId;
     const prev = lastSetFor(history, exercise);
     const reps = prev ? String(prev.reps) : String(targetNumber(block.target) ?? '');
     const weight = prev?.weight ? String(prev.weight) : '';
     return Array.from({ length: block.sets }, () => ({ exercise, reps, weight, target: block.target, rest: block.rest }));
-  });
+  };
+  const out: PlannedSet[] = [];
+  for (let i = 0; i < plan.blocks.length; i++) {
+    const block = plan.blocks[i];
+    const partner = block.rest === 0 ? plan.blocks[i + 1] : undefined;
+    if (!partner) { out.push(...setsFor(block)); continue; }
+    const a = setsFor(block), b = setsFor(partner);
+    for (let n = 0; n < Math.max(a.length, b.length); n++) out.push(...(a[n] ? [a[n]] : []), ...(b[n] ? [b[n]] : []));
+    i++;
+  }
+  return out;
 }
 
 const matches = (query: string, ...fields: string[]) => {
@@ -56,7 +70,7 @@ const matches = (query: string, ...fields: string[]) => {
 };
 
 export function searchPlans(query: string, focus: string | null): LibraryPlan[] {
-  return PLANS.filter((p) => (!focus || p.focus === focus) && matches(query, p.name, p.focus, p.level,
+  return PLANS.filter((p) => (!focus || p.focus === focus) && matches(query, p.name, p.focus, p.level, p.program ?? '',
     ...p.blocks.map((b) => exerciseById(b.exerciseId)?.name ?? '')));
 }
 
