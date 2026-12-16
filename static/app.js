@@ -8,7 +8,7 @@ let editingId = null;
 let selectedExercise = null;
 let progressMetric = 'e1rm';
 let unit = localStorage.getItem('repwise-unit') || 'lb';
-let activityMode = 'days';
+let activityMode = 'month';
 
 // ---------- helpers ----------
 function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
@@ -96,40 +96,24 @@ function workoutRow(w) {
   </div>`;
 }
 
-function renderDays() {
-  const start = weekStart(), today = localISODate();
-  const days = Array.from({length: 7}, (_, i) => {
-    const d = new Date(start); d.setDate(start.getDate() + i);
+function renderMonth() {
+  const now = new Date(), today = localISODate(now);
+  const length = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const days = Array.from({length}, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), i + 1);
     const iso = localISODate(d), list = workouts.filter(w => w.performed_on === iso);
     return {d, iso, count: list.length, minutes: list.reduce((n, w) => n + Number(w.duration || 0), 0)};
   });
   const max = Math.max(60, ...days.map(x => x.minutes));
-  $('#day-chart').innerHTML = days.map(x => {
+  $('#month-chart').style.gridTemplateColumns = `repeat(${length}, 1fr)`;
+  $('#month-chart').innerHTML = days.map(x => {
     const height = x.minutes ? Math.max(6, x.minutes / max * 100) : x.count ? 6 : 0;
-    const label = x.minutes ? `${x.minutes}m` : x.count ? '✓' : '';
     return `<div class="activity-col${x.iso === today ? ' current' : ''}${x.iso > today ? ' future' : ''}" title="${x.d.toLocaleDateString(undefined, {weekday: 'long', month: 'short', day: 'numeric'})}: ${x.count} ${x.count === 1 ? 'workout' : 'workouts'}${x.minutes ? `, ${x.minutes} min` : ''}">
-      <span class="activity-count">${label}</span>
+      <span class="activity-count">${x.minutes ? x.minutes : x.count ? '✓' : ''}</span>
       <div class="activity-bar-wrap"><div class="activity-bar" style="height:${height}%"></div></div>
-      <span class="activity-label">${x.iso === today ? 'Today' : x.d.toLocaleDateString(undefined, {weekday: 'short'})}</span>
+      <span class="activity-label">${x.d.getDate()}</span>
     </div>`;
   }).join('');
-}
-
-function renderActivity() {
-  const weeks = 12;
-  const start = weekStart(new Date(weekStart().getTime() - (weeks - 1) * 7 * DAY + 3 * DAY));
-  const counts = Array.from({length: weeks}, (_, i) => ({start: new Date(start.getTime() + i * 7 * DAY), count: 0}));
-  for (const w of workouts) {
-    const idx = Math.round((weekStart(parseDate(w.performed_on)) - start) / (7 * DAY));
-    if (idx >= 0 && idx < weeks) counts[idx].count++;
-  }
-  const max = Math.max(3, ...counts.map(c => c.count));
-  $('#activity-chart').innerHTML = counts.map((c, i) => `
-    <div class="activity-col${i === weeks - 1 ? ' current' : ''}" title="Week of ${dateLabel(localISODate(c.start), {month: 'short', day: 'numeric'})}: ${c.count} ${c.count === 1 ? 'workout' : 'workouts'}">
-      <span class="activity-count">${c.count || ''}</span>
-      <div class="activity-bar-wrap"><div class="activity-bar" style="height:${c.count ? Math.max(6, c.count / max * 100) : 0}%"></div></div>
-      <span class="activity-label">${i === weeks - 1 ? 'Now' : c.start.toLocaleDateString(undefined, {month: 'numeric', day: 'numeric'})}</span>
-    </div>`).join('');
 }
 
 function renderOverview() {
@@ -150,8 +134,7 @@ function renderOverview() {
     .flatMap(w => prIndex.get(w.id).map(p => ({...p, date: w.performed_on}))).slice(0, 4);
   $('#recent-prs').innerHTML = recentPrs.length ? `<div class="mini-label">RECENT RECORDS</div>${recentPrs.map(p =>
     `<div class="pr-item"><span class="pr-badge">PR</span><span class="pr-name">${escapeHtml(p.name)}</span><span class="pr-value">${escapeHtml(p.label)}</span></div>`).join('')}` : '';
-  renderDays();
-  renderActivity();
+  renderMonth();
   renderHeatmap();
   $('#greeting').textContent = greeting(thisWeek.length);
 }
@@ -431,14 +414,13 @@ window.addEventListener('popstate', () => showView(location.hash.slice(1), false
 // ---------- year heatmap ----------
 function renderActivityMode() {
   $$('[data-activity]').forEach(b => b.classList.toggle('active', b.dataset.activity === activityMode));
-  $('#day-chart').hidden = activityMode !== 'days';
-  $('#activity-chart').hidden = activityMode !== 'weeks';
+  const monthName = new Date().toLocaleDateString(undefined, {month: 'long'});
+  const monthCount = workouts.filter(w => w.performed_on.slice(0, 7) === localISODate().slice(0, 7)).length;
+  $('#month-chart').hidden = activityMode !== 'month';
   $('#heatmap').hidden = activityMode !== 'year';
-  $('#activity-caption').textContent = {
-    days: 'Minutes trained each day this week',
-    weeks: 'Workouts per week, last 12 weeks',
-    year: `${workouts.filter(w => parseDate(w.performed_on) > new Date(Date.now() - 365 * DAY)).length} workouts in the last year`
-  }[activityMode];
+  $('#activity-caption').textContent = activityMode === 'month'
+    ? `Minutes trained each day in ${monthName} · ${monthCount} ${monthCount === 1 ? 'workout' : 'workouts'}`
+    : `${workouts.filter(w => parseDate(w.performed_on) > new Date(Date.now() - 365 * DAY)).length} workouts in the last year`;
 }
 
 function renderHeatmap() {
