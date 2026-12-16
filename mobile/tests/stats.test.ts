@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildExerciseStats, levelFor, progressSnapshot, validateWorkout, weekStreak, dayStreak, weekDays, monthGrid, activityName, type Workout } from '../src/lib/stats.ts';
+import { buildExerciseStats, progressSnapshot, validateWorkout, weekStreak, dayStreak, weekDays, monthGrid, activityName, type Workout } from '../src/lib/stats.ts';
 
 let n = 0;
 const w = (performedOn: string, sets: [string, number, number][], extra: Partial<Workout> = {}): Workout => ({
@@ -47,19 +47,11 @@ test('weekDays returns Mon-Sun minutes', () => {
   assert.equal(days[1].minutes, 50);
 });
 
-test('levels grow by 50 XP each', () => {
-  assert.equal(levelFor(0).level, 1);
-  assert.equal(levelFor(100).level, 2);
-  assert.equal(levelFor(249).level, 2);
-  assert.equal(levelFor(250).level, 3);
-});
-
-test('achievements unlock from totals', () => {
+test('snapshot totals', () => {
   const snap = progressSnapshot([w('2026-12-01', [['Squat', 5, 200]], { duration: 61 })]);
-  assert.ok(snap.unlocked.has('first'));
-  assert.ok(snap.unlocked.has('hour'));
-  assert.ok(!snap.unlocked.has('ten'));
-  assert.equal(snap.totals.xp, 50 + 61 + 5);
+  assert.equal(snap.totals.workouts, 1);
+  assert.equal(snap.totals.minutes, 61);
+  assert.equal(snap.totals.exercises, 1);
 });
 
 test('validation', () => {

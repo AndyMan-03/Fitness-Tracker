@@ -34,7 +34,7 @@ Offline edits queue up and sync later. Deleted workouts become rows with `delete
 
 | Path | What it is |
 |---|---|
-| `src/app/` | Screens (Expo Router: each file is a route). `(tabs)/` holds Today, Library, History, Progress, Awards |
+| `src/app/` | Screens (Expo Router: each file is a route). `(tabs)/` holds Home (`index`), Library, History, Progress, Records |
 | `src/app/_layout.tsx` | Root: sign-in gate, store provider, service-worker registration |
 | `src/components/AuthScreen.tsx` | Sign in / Create account screen |
 | `src/components/ui.tsx` | Shared UI: `Screen`, `Card`, `Button`, `Field`, `Chip`, workout rows |
@@ -48,7 +48,7 @@ Offline edits queue up and sync later. Deleted workouts become rows with `delete
 | `src/lib/training.ts`, `src/app/plates.tsx` | Plate math, rep-goal progression tips (shown in the live workout), plate calculator screen |
 | `src/lib/sync.ts` | Pure sync helpers (diffing, merging, tombstones), tested in `tests/sync.test.ts` |
 | `src/lib/auth.tsx`, `src/lib/supabase.ts` | Sign-in state and the Supabase client |
-| `src/lib/stats.ts` | Workout type, PRs, streaks, XP/levels, achievements |
+| `src/lib/stats.ts` | Workout type, PRs and per-exercise bests, streaks, totals |
 | `src/lib/health.ts` | Apple Health `export.zip`/`export.xml` import (no live HealthKit, it's a web app) |
 | `src/lib/theme.ts` | Colors and fonts |
 | `src/data/library.ts` | Workout library data. **Generated** by `scripts/import-library.mjs`; don't hand-edit |

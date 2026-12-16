@@ -6,7 +6,7 @@ import { confirm, unlockAudio } from './platform';
 import type { LibraryPlan } from './library-types';
 import { DOC_NAMES, DOC_PREFIX, docRow, EMPTY_DOCS, newerDoc, parseDoc, type DocName, type Docs } from './docs';
 import type { Profile } from './profile';
-import { ACHIEVEMENTS, fmt, lastSetFor, newestFirst, progressSnapshot, type Workout } from './stats';
+import { fmt, lastSetFor, newestFirst, progressSnapshot, type Workout } from './stats';
 import { supabase } from './supabase';
 import { changedIds, chunks, mergeRemote, rowsFor, type RemoteRow } from './sync';
 
@@ -248,13 +248,10 @@ function useStoreValue(userId: string | null) {
   const unit = settings.unit;
   const announce = useCallback(
     (before: Workout[], after: Workout[], workoutId: string, fallback: string) => {
-      const a = progressSnapshot(before), b = progressSnapshot(after);
+      const b = progressSnapshot(after);
       const messages: string[] = [];
       const prs = b.prs.get(workoutId);
       if (prs) messages.push(`New PR! ${prs.map((p) => `${p.name} ${p.weighted ? `${fmt(p.weight, 2)} ${unit}` : `${p.reps} reps`}`).join(', ')}`);
-      if (b.level.level > a.level.level) messages.push(`Level up! You're level ${b.level.level}`);
-      const badges = ACHIEVEMENTS.filter((x) => b.unlocked.has(x.id) && !a.unlocked.has(x.id));
-      if (badges.length) messages.push(`${badges.map((x) => `${x.icon} ${x.name}`).join(', ')} unlocked`);
       celebrate(messages.length ? messages.join('\n') : fallback, messages.length > 0);
     },
     [celebrate, unit],

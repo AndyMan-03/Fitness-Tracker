@@ -177,16 +177,6 @@ export function weekDays(workouts: Workout[], now: Date = new Date()): DayTotal[
   });
 }
 
-const LEVEL_TITLES: [number, string][] = [[15, 'Legend'], [10, 'Beast'], [6, 'Athlete'], [3, 'Regular'], [1, 'Rookie']];
-
-export function levelFor(xp: number) {
-  let level = 1, floor = 0;
-  while (xp >= floor + 100 + 50 * (level - 1)) { floor += 100 + 50 * (level - 1); level++; }
-  const next = floor + 100 + 50 * (level - 1);
-  const title = LEVEL_TITLES.find(([min]) => level >= min)![1];
-  return { level, floor, next, title, pct: ((xp - floor) / (next - floor)) * 100 };
-}
-
 export type Totals = ReturnType<typeof trainingTotals>;
 
 export function trainingTotals(workouts: Workout[], stats: ExerciseStats[], prs: Map<string, PR[]>) {
@@ -194,47 +184,16 @@ export function trainingTotals(workouts: Workout[], stats: ExerciseStats[], prs:
   const minutes = workouts.reduce((n, w) => n + (w.duration || 0), 0);
   const volume = workouts.reduce((n, w) => n + volumeOf(w), 0);
   const sets = workouts.reduce((n, w) => n + w.sets.length, 0);
-  const xpParts: [string, number][] = [
-    ['Workouts', workouts.length * 50], ['Minutes', minutes], ['Records', prCount * 30], ['Volume', Math.floor(volume / 1000) * 5],
-  ];
   return {
-    workouts: workouts.length, prCount, minutes, volume, sets, xpParts,
-    xp: xpParts.reduce((n, [, v]) => n + v, 0),
-    streak: longestWeekStreak(workouts),
+    workouts: workouts.length, prCount, minutes, volume, sets,
     exercises: stats.length,
-    longest: Math.max(0, ...workouts.map((w) => w.duration || 0)),
-    biggest: Math.max(0, ...workouts.map(volumeOf)),
-    weekendDays: new Set(workouts.filter((w) => [0, 6].includes(parseDate(w.performedOn).getDay())).map((w) => w.performedOn)).size,
   };
 }
-
-export type Achievement = { id: string; icon: string; name: string; desc: string; goal: number; value: (t: Totals) => number };
-
-export const ACHIEVEMENTS: Achievement[] = [
-  { id: 'first', icon: '🏁', name: 'First rep', desc: 'Log your first workout', goal: 1, value: (t) => t.workouts },
-  { id: 'ten', icon: '🔟', name: 'Getting serious', desc: 'Log 10 workouts', goal: 10, value: (t) => t.workouts },
-  { id: 'quarter', icon: '💪', name: 'Committed', desc: 'Log 25 workouts', goal: 25, value: (t) => t.workouts },
-  { id: 'century', icon: '💯', name: 'Century club', desc: 'Log 100 workouts', goal: 100, value: (t) => t.workouts },
-  { id: 'streak3', icon: '🔥', name: 'On a roll', desc: 'Train 3 weeks in a row', goal: 3, value: (t) => t.streak },
-  { id: 'streak8', icon: '⚡', name: 'Unstoppable', desc: 'Train 8 weeks in a row', goal: 8, value: (t) => t.streak },
-  { id: 'pr1', icon: '🏆', name: 'Record breaker', desc: 'Set your first personal record', goal: 1, value: (t) => t.prCount },
-  { id: 'pr10', icon: '👑', name: 'PR machine', desc: 'Set 10 personal records', goal: 10, value: (t) => t.prCount },
-  { id: 'hour', icon: '⏱️', name: 'Hour of power', desc: 'Train 60+ minutes in one session', goal: 60, value: (t) => t.longest },
-  { id: 'tenk', icon: '🏋️', name: 'Heavy day', desc: 'Move 10,000 in one workout', goal: 10000, value: (t) => t.biggest },
-  { id: 'ton', icon: '🚀', name: 'Ton mover', desc: 'Move 100,000 total volume', goal: 100000, value: (t) => t.volume },
-  { id: 'variety', icon: '🎯', name: 'Well rounded', desc: 'Log 10 different exercises', goal: 10, value: (t) => t.exercises },
-  { id: 'sets500', icon: '🧱', name: 'Brick by brick', desc: 'Complete 500 sets', goal: 500, value: (t) => t.sets },
-  { id: 'weekend', icon: '🌅', name: 'Weekend warrior', desc: 'Train on 10 weekend days', goal: 10, value: (t) => t.weekendDays },
-];
 
 export function progressSnapshot(workouts: Workout[]) {
   const { stats, prs } = buildExerciseStats(workouts);
   const totals = trainingTotals(workouts, stats, prs);
-  return {
-    stats, prs, totals,
-    level: levelFor(totals.xp),
-    unlocked: new Set(ACHIEVEMENTS.filter((a) => a.value(totals) >= a.goal).map((a) => a.id)),
-  };
+  return { stats, prs, totals };
 }
 
 export function setSummary(w: Workout): string {

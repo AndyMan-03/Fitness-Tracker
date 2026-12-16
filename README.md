@@ -35,7 +35,7 @@ Keep the PowerShell window open while using the app. Workout data is written to 
 - Switch weight labels between lb and kg (top right).
 - Press **N** anywhere to log a new workout.
 - **Live workout mode** (**Start workout** or press **S**): running timer, rest countdown with beeps, tick sets off as you go, minimize and resume (survives a page refresh). Finishing saves the workout with its duration.
-- **Achievements and levels**: earn XP for sessions, minutes and records, and unlock badges.
+- **Records**: your best lift for every exercise and the date you set it.
 - Confetti when you save a new personal record.
 - **Year heatmap**: the consistency chart shows minutes per day this week or this month, or switch to a calendar of the days you trained.
 
