@@ -1,0 +1,77 @@
+# RepWise: guide for AI assistants (ChatGPT, Codex, etc.)
+
+Read this before changing anything. The owner is not a developer; explain changes in plain words.
+
+## What is live
+
+- **Phone app** (what people use): `mobile/`, an Expo + React Native Web app published as an installable web app
+  at https://andyman-03.github.io/repwise/ (iPhone: Safari → Share → Add to Home Screen).
+- **Desktop app** (old, optional): `app.py`, `templates/`, `static/`. A Flask + SQLite app run locally. Not deployed.
+
+## How publishing works
+
+Every push to `main` runs `.github/workflows/pages.yml`: `npm ci`, `npm test`, `npm run build:web`, then deploys
+`mobile/dist` to GitHub Pages (about 2 minutes). If tests fail, nothing is published. Installed phones pick up the
+new version automatically the next time the app is opened or brought to the foreground (see `public/sw.js` and the
+service-worker code in `src/app/_layout.tsx`).
+
+## Accounts and data (Supabase)
+
+- Supabase project ref `wfqsfrgdcfetrcemipql` (free plan), dashboard: https://supabase.com/dashboard/project/wfqsfrgdcfetrcemipql
+- Email/password sign-in only. Email confirmation is off so friends can sign up instantly.
+- One table, `public.workouts` (`user_id`, `id`, `data` jsonb, `deleted`, `updated_at`). Row level security
+  means each user can only read and write their own rows. Full SQL: `supabase/schema.sql`
+  (paste it into the Supabase SQL editor to recreate everything).
+- The URL and publishable key in `pages.yml` and `mobile/.env` are public by design. Never put the
+  `service_role`/secret key or a database password in this repo.
+- `.github/workflows/keepalive.yml` calls the `ping()` function every 3 days so the free project doesn't pause.
+  If it pauses anyway, click Restore in the Supabase dashboard.
+
+The app is local-first: workouts are saved on the device (AsyncStorage) and synced in the background.
+Offline edits queue up and sync later. Deleted workouts become rows with `deleted = true` so other devices remove them.
+
+## Code map (`mobile/`)
+
+| Path | What it is |
+|---|---|
+| `src/app/` | Screens (Expo Router: each file is a route). `(tabs)/` holds Today, Library, History, Progress, Awards |
+| `src/app/_layout.tsx` | Root: sign-in gate, store provider, service-worker registration |
+| `src/components/AuthScreen.tsx` | Sign in / Create account screen |
+| `src/components/ui.tsx` | Shared UI: `Screen`, `Card`, `Button`, `Field`, `Chip`, workout rows |
+| `src/lib/store.tsx` | All app state: workouts, settings, live workout, sync to Supabase |
+| `src/lib/sync.ts` | Pure sync helpers (diffing, merging, tombstones), tested in `tests/sync.test.ts` |
+| `src/lib/auth.tsx`, `src/lib/supabase.ts` | Sign-in state and the Supabase client |
+| `src/lib/stats.ts` | Workout type, PRs, streaks, XP/levels, achievements |
+| `src/lib/health.ts` | Apple Health `export.zip`/`export.xml` import (no live HealthKit, it's a web app) |
+| `src/lib/theme.ts` | Colors and fonts |
+| `src/data/library.ts` | Workout library data. **Generated** by `scripts/import-library.mjs`; don't hand-edit |
+| `public/` | `index.html`, `manifest.json`, icons, `sw.js` (offline support), library images |
+| `scripts/postbuild-web.mjs` | Fills the service worker's precache list after a build |
+
+## Working on it
+
+```bash
+cd mobile
+npm install
+cp .env.example .env      # public Supabase settings for local runs
+npx expo start --web      # local preview at http://localhost:8081
+npm test                  # unit tests
+npx tsc --noEmit          # type check
+npx expo lint             # lint
+npm run build:web         # production build into mobile/dist
+```
+
+Rules:
+- Run `npm test`, `npx tsc --noEmit` and `npx expo lint` before pushing. All must pass.
+- Add packages with `npx expo install <pkg>` (keeps versions compatible with the Expo SDK).
+- Keep it mobile-first: test at a 390×844 viewport. Use `useSafeAreaInsets()` for anything touching the top
+  or bottom edge (iPhone notch/home bar).
+- Changes to the `workouts` table need matching SQL in `supabase/schema.sql`, run in the Supabase SQL editor.
+- Never commit secrets, `.env` files, or personal workout data.
+- More Expo-specific rules: `mobile/AGENTS.md`.
+
+## If you're ChatGPT without repo access
+
+Ask the owner to paste the relevant files (this guide plus the files from the code map), return complete
+replacement files, and tell the owner exactly which file paths to replace. The owner can edit files directly on
+github.com (open the file → pencil icon → Commit changes); committing to `main` publishes automatically.
