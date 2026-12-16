@@ -21,3 +21,8 @@ create policy "Delete own workouts" on public.workouts for delete to authenticat
 
 revoke all on public.workouts from anon;
 grant select, insert, update, delete on public.workouts to authenticated;
+
+-- Tiny call for the keep-alive job, so the free project never pauses for inactivity.
+create or replace function public.ping() returns timestamptz language sql stable as $$ select now() $$;
+revoke all on function public.ping() from public;
+grant execute on function public.ping() to anon, authenticated;

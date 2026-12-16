@@ -16,7 +16,7 @@ export function goBack() {
 export function Screen({ title, subtitle, right, back, children }: { title: string; subtitle?: string; right?: ReactNode; back?: boolean; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
-    <ScrollView style={s.screen} contentContainerStyle={[s.screenContent, { paddingTop: insets.top + 12 }]} keyboardShouldPersistTaps="handled">
+    <ScrollView style={s.screen} contentContainerStyle={[s.screenContent, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40 }]} keyboardShouldPersistTaps="handled">
       {back ? (
         <Pressable onPress={goBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={{ flexDirection: 'row', alignItems: 'center', marginLeft: -6 }}>
           <Ionicons name="chevron-back" size={24} color={colors.lime} />
