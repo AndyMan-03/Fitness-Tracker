@@ -39,7 +39,11 @@ Offline edits queue up and sync later. Deleted workouts become rows with `delete
 | `src/components/AuthScreen.tsx` | Sign in / Create account screen |
 | `src/components/ui.tsx` | Shared UI: `Screen`, `Card`, `Button`, `Field`, `Chip`, workout rows |
 | `src/lib/store.tsx` | All app state: workouts, settings, live workout, sync to Supabase |
-| `src/lib/profile.ts` | Personal stats (height, age, weight log). Synced in the Supabase user's `user_metadata.profile`, newest edit wins; no table needed |
+| `src/lib/docs.ts` | Per-user docs (profile, custom workouts, weekly plan). Each syncs as a `workouts` row with id `doc:<name>` and `deleted: true` (so old clients ignore it); newest `updatedAt` wins. Add new synced settings here |
+| `src/lib/profile.ts` | Personal stats (height, age, weight log) |
+| `src/lib/custom.ts`, `src/app/plan-edit.tsx` | Custom workouts (same shape as library plans) and their editor |
+| `src/lib/schedule.ts`, `src/app/planner.tsx`, `src/components/TodayPlan.tsx` | Weekly plan and the Home "Today's Plan" card |
+| `src/lib/quotes.ts` | Daily quote under the Home greeting |
 | `src/app/profile.tsx`, `src/components/ProfileCard.tsx` | Profile editor and its Home card |
 | `src/lib/training.ts`, `src/app/plates.tsx` | Plate math, rep-goal progression tips (shown in the live workout), plate calculator screen |
 | `src/lib/sync.ts` | Pure sync helpers (diffing, merging, tombstones), tested in `tests/sync.test.ts` |

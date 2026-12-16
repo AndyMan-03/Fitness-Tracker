@@ -7,6 +7,8 @@ import { WeekChart } from '@/components/charts';
 import { Button, Card, CardHeader, Empty, Screen, SectionTitle, WorkoutRow, s } from '@/components/ui';
 import { InstallPrompt } from '@/components/InstallPrompt';
 import { ProfileCard } from '@/components/ProfileCard';
+import { TodayPlan } from '@/components/TodayPlan';
+import { dailyQuote } from '@/lib/quotes';
 import { focusIcon, photoUri } from '@/components/library';
 import { useAuth } from '@/lib/auth';
 import { exerciseById, planSets, suggestedPlans } from '@/lib/library';
@@ -15,15 +17,9 @@ import { startingSets, useStartWorkout, useStore } from '@/lib/store';
 import { DAY, fmt, localISODate, parseDate, weekDays, weekStart, dayStreak, type Workout } from '@/lib/stats';
 import { colors, mono } from '@/lib/theme';
 
-function greeting(workouts: Workout[], weekCount: number, name: string) {
+function greeting(name: string) {
   const hour = new Date().getHours();
-  const part = `${hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}${name ? `, ${name}` : ''}`;
-  if (!workouts.length) return `${part}. Your first session is the hardest — let's go.`;
-  const daysSince = Math.round((parseDate(localISODate()).getTime() - parseDate(workouts[0].performedOn).getTime()) / DAY);
-  if (daysSince === 0) return `${part}. You trained today — nice work.`;
-  if (weekCount >= 3) return `${part}. ${weekCount} sessions this week. You're on fire.`;
-  if (daysSince >= 4) return `${part}. It's been ${daysSince} days — time to get back under the bar.`;
-  return `${part}. A little progress adds up. Keep showing up.`;
+  return `${hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}${name ? `, ${name}` : ''}.`;
 }
 
 function BigNumber({ title, value, unit, foot, color }: { title: string; value: string; unit?: string; foot: string; color: string }) {
@@ -68,12 +64,13 @@ export default function Overview() {
   const repeat = (w: Workout) => startWorkout(w.title, startingSets(workouts, [...new Set(w.sets.map((x) => x.exercise))]));
   const [today] = useState(() => Math.floor(parseDate(localISODate()).getTime() / DAY));
   const picks = suggestedPlans(workouts, today);
+  const quote = dailyQuote(today);
 
   return (
     <Screen
       eyebrow={new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase()}
       title="Home"
-      subtitle={greeting(workouts, thisWeek.length, name)}
+      subtitle={greeting(name)}
       right={
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Pressable onPress={() => router.push('/settings')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings"
@@ -87,6 +84,11 @@ export default function Overview() {
         </View>
       }
     >
+      <View style={{ borderLeftWidth: 3, borderLeftColor: colors.lime, paddingLeft: 12, marginTop: -4 }}>
+        <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21, fontStyle: 'italic' }}>“{quote.text}”</Text>
+        {quote.by !== 'Unknown' ? <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>— {quote.by}</Text> : null}
+      </View>
+      <TodayPlan />
       <InstallPrompt dismissible />
       {live ? (
         <Pressable onPress={() => router.push('/live')} style={{ backgroundColor: colors.limeBg, borderColor: colors.lime, borderWidth: 1, borderRadius: 18, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>

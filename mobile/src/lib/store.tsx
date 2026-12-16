@@ -3,19 +3,23 @@ import { router } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 import { confirm, unlockAudio } from './platform';
-import { EMPTY_PROFILE, newerProfile, parseProfile, type Profile } from './profile';
+import type { LibraryPlan } from './library-types';
+import { DOC_NAMES, DOC_PREFIX, docRow, EMPTY_DOCS, newerDoc, parseDoc, type DocName, type Docs } from './docs';
+import type { Profile } from './profile';
 import { ACHIEVEMENTS, fmt, lastSetFor, newestFirst, progressSnapshot, type Workout } from './stats';
 import { supabase } from './supabase';
 import { changedIds, chunks, mergeRemote, rowsFor, type RemoteRow } from './sync';
 
 /** Pre-account installs and guest mode keep everything under these keys; the first account to sign in on the device adopts them. */
-const LEGACY = { workouts: 'repwise.workouts', settings: 'repwise.settings', profile: 'repwise.profile' };
+const LEGACY = { workouts: 'repwise.workouts', settings: 'repwise.settings', profile: 'repwise.profile', plans: 'repwise.plans', schedule: 'repwise.schedule' };
 export const LIVE_KEY = 'repwise.live';
 const keysFor = (userId: string) => ({
   workouts: `repwise.${userId}.workouts`,
   settings: `repwise.${userId}.settings`,
   pending: `repwise.${userId}.pending`,
   profile: `repwise.${userId}.profile`,
+  plans: `repwise.${userId}.plans`,
+  schedule: `repwise.${userId}.schedule`,
 });
 const GUEST_KEYS = { ...LEGACY, pending: 'repwise.guest.pending' };
 
@@ -40,8 +44,8 @@ function useStoreValue(userId: string | null) {
   const [loaded, setLoaded] = useState(false);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
-  const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
-  const profileRef = useRef(profile);
+  const [docs, setDocs] = useState<Docs>(EMPTY_DOCS);
+  const docsRef = useRef(docs);
   const [live, setLiveState] = useState<Live | null>(null);
   const [celebration, setCelebration] = useState<Celebration | null>(null);
   const [syncState, setSyncState] = useState<SyncState>(userId ? 'syncing' : 'guest');
@@ -65,26 +69,37 @@ function useStoreValue(userId: string | null) {
     return sorted;
   }, [KEYS]);
 
-  const storeProfile = useCallback((next: Profile) => {
-    profileRef.current = next;
-    setProfile(next);
-    AsyncStorage.setItem(KEYS.profile, JSON.stringify(next));
+  const storeDoc = useCallback(<K extends DocName>(name: K, value: Docs[K]) => {
+    docsRef.current = { ...docsRef.current, [name]: value };
+    setDocs(docsRef.current);
+    AsyncStorage.setItem(KEYS[name], JSON.stringify(value));
   }, [KEYS]);
 
-  const pushProfile = useCallback(async (next: Profile) => {
-    if (userId) await supabase.auth.updateUser({ data: { profile: next } });
+  const pushDocs = useCallback(async (names: DocName[]) => {
+    if (!userId || !names.length) return;
+    await supabase.from('workouts').upsert(names.map((n) => docRow(n, docsRef.current[n], userId)), { onConflict: 'user_id,id' });
   }, [userId]);
 
-  /** Keeps whichever profile copy was edited last: this device's or the account's. */
-  const syncProfile = useCallback(async () => {
+  /** Keeps whichever copy of each doc was edited last: this device's or the account's. */
+  const syncDocs = useCallback(async () => {
     if (!userId) return;
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) return;
-    const remote = parseProfile(data.user.user_metadata?.profile) ?? EMPTY_PROFILE;
-    const local = profileRef.current;
-    if (newerProfile(local, remote) === remote) { if (remote.updatedAt !== local.updatedAt) storeProfile(remote); }
-    else await pushProfile(local);
-  }, [pushProfile, storeProfile, userId]);
+    const { data, error } = await supabase.from('workouts').select('id, data').like('id', `${DOC_PREFIX}%`);
+    if (error) return;
+    const remote = new Map((data as { id: string; data: unknown }[]).map((r) => [r.id.slice(DOC_PREFIX.length), r.data]));
+    // Profiles briefly lived in the auth user's metadata; move them into the doc row.
+    const { data: auth } = await supabase.auth.getSession();
+    const legacy = parseDoc('profile', auth.session?.user.user_metadata?.profile);
+    const toPush: DocName[] = [];
+    for (const name of DOC_NAMES) {
+      let theirs = parseDoc(name, remote.get(name)) ?? EMPTY_DOCS[name];
+      if (name === 'profile' && legacy) theirs = newerDoc(theirs, legacy);
+      const mine = docsRef.current[name];
+      if (newerDoc(mine, theirs) === theirs) { if (theirs.updatedAt !== mine.updatedAt) storeDoc(name, theirs); }
+      if (docsRef.current[name].updatedAt && docsRef.current[name].updatedAt !== (parseDoc(name, remote.get(name))?.updatedAt ?? '')) toPush.push(name);
+    }
+    await pushDocs(toPush);
+    if (legacy) await supabase.auth.updateUser({ data: { profile: null } });
+  }, [pushDocs, storeDoc, userId]);
 
   /** Sends unsent changes to the server. Edits made while a send is in flight stay pending for the next one. */
   const flush = useCallback(async () => {
@@ -115,20 +130,20 @@ function useStoreValue(userId: string | null) {
   /** Pushes local changes, then pulls everything from the server and merges it in. */
   const sync = useCallback(async () => {
     if (!userId) return;
-    syncProfile();
+    syncDocs().catch(() => {});
     await flush();
     if (pendingRef.current.size) return;
     setSyncState('syncing');
     const rows: RemoteRow[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await supabase.from('workouts').select('id, data, deleted').range(from, from + 999);
+      const { data, error } = await supabase.from('workouts').select('id, data, deleted').not('id', 'like', `${DOC_PREFIX}%`).range(from, from + 999);
       if (error) { setSyncState('offline'); return; }
       rows.push(...(data as RemoteRow[]));
       if (data.length < 1000) break;
     }
     storeLocal(mergeRemote(workoutsRef.current, rows, new Set(pendingRef.current.keys())));
     setSyncState('synced');
-  }, [flush, storeLocal, syncProfile, userId]);
+  }, [flush, storeLocal, syncDocs, userId]);
 
   const persistWorkouts = useCallback((next: Workout[]) => {
     const ids = changedIds(workoutsRef.current, next);
@@ -144,15 +159,19 @@ function useStoreValue(userId: string | null) {
 
   useEffect(() => {
     (async () => {
-      const [[, w], [, s], [, p], [, l], [, legacyW], [, legacyS], [, pr], [, legacyP]] = await AsyncStorage.multiGet([
-        KEYS.workouts, KEYS.settings, KEYS.pending, LIVE_KEY, LEGACY.workouts, LEGACY.settings, KEYS.profile, LEGACY.profile,
+      const [[, w], [, s], [, p], [, l], [, legacyW], [, legacyS]] = await AsyncStorage.multiGet([
+        KEYS.workouts, KEYS.settings, KEYS.pending, LIVE_KEY, LEGACY.workouts, LEGACY.settings,
       ]);
-      let savedProfile = parseProfile(pr ? JSON.parse(pr) : null) ?? EMPTY_PROFILE;
-      if (legacyP && userId) {
-        savedProfile = newerProfile(savedProfile, parseProfile(JSON.parse(legacyP)) ?? EMPTY_PROFILE);
-        await AsyncStorage.removeItem(LEGACY.profile);
+      const docValues = await AsyncStorage.multiGet(DOC_NAMES.flatMap((n) => [KEYS[n], LEGACY[n]]));
+      for (const [i, name] of DOC_NAMES.entries()) {
+        const own = docValues[i * 2][1], guestCopy = docValues[i * 2 + 1][1];
+        let value = parseDoc(name, own ? JSON.parse(own) : null) ?? EMPTY_DOCS[name];
+        if (guestCopy && userId) {
+          value = newerDoc(value, parseDoc(name, JSON.parse(guestCopy)) ?? EMPTY_DOCS[name]);
+          await AsyncStorage.removeItem(LEGACY[name]);
+        }
+        storeDoc(name, value);
       }
-      storeProfile(savedProfile);
       let local: Workout[] = w ? JSON.parse(w) : [];
       const pending: string[] = p ? JSON.parse(p) : [];
       if (legacyW && userId) {
@@ -175,7 +194,7 @@ function useStoreValue(userId: string | null) {
       setLoaded(true);
       sync();
     })();
-  }, [KEYS, savePending, storeLocal, storeProfile, sync, userId]);
+  }, [KEYS, savePending, storeDoc, storeLocal, sync, userId]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => { if (state === 'active') sync(); });
@@ -195,11 +214,23 @@ function useStoreValue(userId: string | null) {
     });
   }, [KEYS]);
 
-  const updateProfile = useCallback((patch: Partial<Omit<Profile, 'updatedAt'>>) => {
-    const next = { ...profileRef.current, ...patch, updatedAt: new Date().toISOString() };
-    storeProfile(next);
-    pushProfile(next).catch(() => {});
-  }, [pushProfile, storeProfile]);
+  const updateDoc = useCallback(<K extends DocName>(name: K, patch: Partial<Docs[K]>) => {
+    storeDoc(name, { ...docsRef.current[name], ...patch, updatedAt: new Date().toISOString() });
+    pushDocs([name]).catch(() => {});
+  }, [pushDocs, storeDoc]);
+
+  const updateProfile = useCallback((patch: Partial<Omit<Profile, 'updatedAt'>>) => updateDoc('profile', patch), [updateDoc]);
+  const saveCustomPlan = useCallback((plan: LibraryPlan) => {
+    const items = docsRef.current.plans.items;
+    updateDoc('plans', { items: items.some((x) => x.id === plan.id) ? items.map((x) => (x.id === plan.id ? plan : x)) : [...items, plan] });
+  }, [updateDoc]);
+  const deleteCustomPlan = useCallback((id: string) => {
+    updateDoc('plans', { items: docsRef.current.plans.items.filter((x) => x.id !== id) });
+    updateDoc('schedule', { days: docsRef.current.schedule.days.map((d) => (d === id ? null : d)) });
+  }, [updateDoc]);
+  const setScheduleDay = useCallback((index: number, value: string | null) => {
+    updateDoc('schedule', { days: docsRef.current.schedule.days.map((d, i) => (i === index ? value : d)) });
+  }, [updateDoc]);
 
   const setLive = useCallback((next: Live | null | ((prev: Live | null) => Live | null)) => {
     setLiveState((prev) => {
@@ -262,22 +293,25 @@ function useStoreValue(userId: string | null) {
   const removeHealthWorkouts = useCallback(() => { persistWorkouts(workoutsRef.current.filter((w) => w.source !== 'health')); }, [persistWorkouts]);
 
   const restoreBackup = useCallback(
-    (data: { workouts?: unknown; settings?: unknown; profile?: unknown }) => {
+    (data: { workouts?: unknown; settings?: unknown; profile?: unknown; plans?: unknown; schedule?: unknown }) => {
       if (!Array.isArray(data.workouts)) throw new Error('That file is not a RepWise backup.');
       const valid = (data.workouts as Workout[]).filter((w) => w && typeof w.id === 'string' && typeof w.performedOn === 'string' && Array.isArray(w.sets));
       persistWorkouts(valid);
       if (data.settings && typeof data.settings === 'object') updateSettings(data.settings as Partial<Settings>);
-      const restored = parseProfile(data.profile);
-      if (restored) updateProfile(restored);
+      for (const name of DOC_NAMES) {
+        const restored = parseDoc(name, data[name]);
+        if (restored) updateDoc(name, restored);
+      }
       return valid.length;
     },
-    [persistWorkouts, updateProfile, updateSettings],
+    [persistWorkouts, updateDoc, updateSettings],
   );
 
   const snapshot = useMemo(() => progressSnapshot(workouts), [workouts]);
 
   return {
-    loaded, workouts, settings, profile, updateProfile, live, celebration, snapshot, syncState, pendingCount, sync,
+    loaded, workouts, settings, live, profile: docs.profile, updateProfile,
+    customPlans: docs.plans.items, saveCustomPlan, deleteCustomPlan, schedule: docs.schedule, setScheduleDay, celebration, snapshot, syncState, pendingCount, sync,
     saveWorkout, deleteWorkout, importWorkouts, removeHealthWorkouts, restoreBackup, updateSettings, setLive, celebrate,
   };
 }

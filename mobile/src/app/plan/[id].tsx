@@ -10,9 +10,10 @@ import { colors } from '@/lib/theme';
 
 export default function PlanScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { workouts, settings } = useStore();
+  const { workouts, settings, customPlans } = useStore();
   const start = useStartWorkout();
-  const plan = planById(id);
+  const plan = planById(id) ?? customPlans.find((p) => p.id === id);
+  const custom = !!plan && !planById(id);
 
   if (!plan) {
     return <Screen back title="Workout not found"><Card><Empty icon="search" title="Not in the library" text="This workout may have been removed." /></Card></Screen>;
@@ -27,6 +28,7 @@ export default function PlanScreen() {
         <Pill icon="barbell-outline" label={equipmentSummary(plan.equipment)} />
       </View>
       <Button label="Start this workout" icon="play" onPress={() => start(plan.name, planSets(plan, workouts))} style={{ paddingVertical: 17 }} />
+      {custom ? <Button label="Edit workout" icon="create-outline" variant="ghost" onPress={() => router.push(`/plan-edit?id=${plan.id}`)} /> : null}
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Stat label="Exercises" value={plan.blocks.length} />
         <Stat label="Sets" value={totalSets} />

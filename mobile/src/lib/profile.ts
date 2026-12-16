@@ -1,4 +1,4 @@
-/** Personal stats. Stored in kg/cm and shown in the user's unit. Synced via the Supabase user's metadata (no extra table). */
+/** Personal stats. Stored in kg/cm and shown in the user's unit. Synced as a doc row; see docs.ts. */
 export type Unit = 'lb' | 'kg';
 export type WeighIn = { date: string; kg: number };
 export type Profile = { heightCm: number | null; birthYear: number | null; weights: WeighIn[]; updatedAt: string };
@@ -17,9 +17,6 @@ export function addWeighIn(weights: WeighIn[], date: string, kg: number): WeighI
 }
 
 export const removeWeighIn = (weights: WeighIn[], date: string) => weights.filter((w) => w.date !== date);
-
-/** The more recently edited of two profiles; `a` wins ties. */
-export const newerProfile = (a: Profile, b: Profile) => (b.updatedAt > a.updatedAt ? b : a);
 
 export function parseProfile(x: unknown): Profile | null {
   if (!x || typeof x !== 'object') return null;

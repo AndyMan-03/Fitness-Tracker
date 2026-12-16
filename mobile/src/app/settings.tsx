@@ -15,7 +15,7 @@ const p = { color: colors.muted, fontSize: 14, lineHeight: 21 } as const;
 const step = { color: colors.text, fontSize: 14, lineHeight: 22 } as const;
 
 export default function Settings() {
-  const { workouts, settings, profile, updateSettings, importWorkouts, removeHealthWorkouts, restoreBackup, celebrate, syncState, pendingCount, live } = useStore();
+  const { workouts, settings, profile, customPlans, schedule, updateSettings, importWorkouts, removeHealthWorkouts, restoreBackup, celebrate, syncState, pendingCount, live } = useStore();
   const { session, name, signOut, guest, endGuest } = useAuth();
   const syncText = syncState === 'synced' ? 'All workouts saved to your account.'
     : syncState === 'syncing' ? 'Syncing…'
@@ -45,7 +45,7 @@ export default function Settings() {
     }
   };
 
-  const backup = () => shareOrDownload(`repwise-backup-${localISODate()}.json`, JSON.stringify({ app: 'repwise', version: 1, workouts, settings, profile }, null, 1), 'application/json');
+  const backup = () => shareOrDownload(`repwise-backup-${localISODate()}.json`, JSON.stringify({ app: 'repwise', version: 1, workouts, settings, profile, plans: { items: customPlans, updatedAt: '' }, schedule }, null, 1), 'application/json');
 
   const restore = async () => {
     const file = await pickFile('.json,application/json');
@@ -90,6 +90,7 @@ export default function Settings() {
 
       <SectionTitle>Tools</SectionTitle>
       <Card style={{ gap: 10 }}>
+        <Button label="Weekly plan" icon="calendar-outline" variant="ghost" onPress={() => router.push('/planner')} />
         <Button label="Plate calculator" icon="disc-outline" variant="ghost" onPress={() => router.push('/plates')} />
       </Card>
 
