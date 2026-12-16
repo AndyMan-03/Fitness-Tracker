@@ -6,6 +6,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { WeekChart } from '@/components/charts';
 import { Button, Card, CardHeader, Empty, Screen, SectionTitle, WorkoutRow, s } from '@/components/ui';
 import { InstallPrompt } from '@/components/InstallPrompt';
+import { FriendsCard } from '@/components/FriendsCard';
 import { ProfileCard } from '@/components/ProfileCard';
 import { TodayPlan } from '@/components/TodayPlan';
 import { dailyQuote } from '@/lib/quotes';
@@ -105,6 +106,7 @@ export default function Overview() {
         <BigNumber title="Streak" foot="Days in a row" value={String(streak)} unit={streak === 1 ? 'DAY' : 'DAYS'} color={colors.stand} />
       </View>
 
+      <FriendsCard />
       <ProfileCard />
 
       <Card style={{ padding: 0 }}>

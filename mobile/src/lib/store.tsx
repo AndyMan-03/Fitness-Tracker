@@ -7,6 +7,7 @@ import type { LibraryPlan } from './library-types';
 import { DOC_NAMES, DOC_PREFIX, docRow, EMPTY_DOCS, newerDoc, parseDoc, type DocName, type Docs } from './docs';
 import type { Profile } from './profile';
 import { fmt, lastSetFor, newestFirst, progressSnapshot, type Workout } from './stats';
+import { publishStats } from './social';
 import { supabase } from './supabase';
 import { changedIds, chunks, mergeRemote, rowsFor, type RemoteRow } from './sync';
 
@@ -213,6 +214,17 @@ function useStoreValue(userId: string | null) {
       return next;
     });
   }, [KEYS]);
+
+  // Share weekly totals with friends a few seconds after workouts change.
+  useEffect(() => {
+    if (!userId || !loaded) return;
+    const timer = setTimeout(async () => {
+      const user = (await supabase.auth.getSession()).data.session?.user;
+      const name = (user?.user_metadata?.name as string | undefined)?.trim() || user?.email?.split('@')[0] || 'Friend';
+      publishStats(userId, name, workoutsRef.current).catch(() => {});
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [loaded, userId, workouts]);
 
   const updateDoc = useCallback(<K extends DocName>(name: K, patch: Partial<Docs[K]>) => {
     storeDoc(name, { ...docsRef.current[name], ...patch, updatedAt: new Date().toISOString() });

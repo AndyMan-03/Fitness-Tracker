@@ -30,6 +30,11 @@ service-worker code in `src/app/_layout.tsx`).
 The app is local-first: workouts are saved on the device (AsyncStorage) and synced in the background.
 Offline edits queue up and sync later. Deleted workouts become rows with `deleted = true` so other devices remove them.
 
+### Friends and reminders backend
+- Tables `friend_stats`, `follows`, `cheers`, `push_subscriptions` and functions `add_friend`, `remove_friend`, `is_friend` are in `supabase/schema.sql`.
+- `supabase/functions/send-reminders` (Deno edge function, deployed with `npx supabase functions deploy send-reminders --remote=wfqsfrgdcfetrcemipql --no-verify-jwt --use-api`) sends due reminders. Its secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET` live only in Supabase (Edge Functions → Secrets). If you replace the VAPID pair, update the public key in `src/lib/reminders.ts`; existing devices must turn reminders on again.
+- A pg_cron job named `send-reminders` calls it every 5 minutes with header `x-cron-secret`. To recreate: `select cron.schedule('send-reminders', '*/5 * * * *', $$ select net.http_post(url := 'https://wfqsfrgdcfetrcemipql.supabase.co/functions/v1/send-reminders', headers := jsonb_build_object('x-cron-secret', '<CRON_SECRET>', 'Content-Type', 'application/json'), body := '{}'::jsonb) $$);`
+
 ## Code map (`mobile/`)
 
 | Path | What it is |
@@ -45,6 +50,8 @@ Offline edits queue up and sync later. Deleted workouts become rows with `delete
 | `src/lib/schedule.ts`, `src/app/planner.tsx`, `src/components/TodayPlan.tsx` | Weekly plan and the Home "Today's Plan" card |
 | `src/lib/quotes.ts` | Daily quote under the Home greeting |
 | `src/lib/photos.ts`, `src/app/photos.tsx` | Progress photos: device-only IndexedDB (web), shrunk to 1280px JPEG; not synced or backed up |
+| `src/lib/social.ts`, `src/lib/leaderboard.ts`, `src/app/friends.tsx`, `src/components/FriendsCard.tsx` | Friends: friend codes, weekly challenge leaderboard, cheers. Each signed-in user's weekly totals and day streak are published to `friend_stats` (store.tsx); RLS shows rows only to friends |
+| `src/lib/reminders.ts`, `src/components/ReminderSettings.tsx`, `public/sw.js` (push handlers) | Workout reminders via Web Push (iPhone: Home Screen app only). Holds the public VAPID key |
 | `src/app/profile.tsx`, `src/components/ProfileCard.tsx` | Profile editor and its Home card |
 | `src/lib/training.ts`, `src/app/plates.tsx` | Plate math, rep-goal progression tips (shown in the live workout), plate calculator screen |
 | `src/lib/sync.ts` | Pure sync helpers (diffing, merging, tombstones), tested in `tests/sync.test.ts` |

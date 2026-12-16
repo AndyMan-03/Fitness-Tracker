@@ -32,3 +32,14 @@ self.addEventListener('fetch', (event) => {
     })),
   );
 });
+
+// Workout reminders sent by the send-reminders edge function.
+self.addEventListener('push', (event) => {
+  const data = event.data ? event.data.json() : {};
+  event.waitUntil(self.registration.showNotification(data.title || 'Fitness Tracker', { body: data.body || '', icon: scope + 'logo192.png', badge: scope + 'logo192.png' }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => (list[0] ? list[0].focus() : self.clients.openWindow(scope))));
+});

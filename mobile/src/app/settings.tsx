@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { InstallPrompt } from '@/components/InstallPrompt';
 import { Button, Card, Chip, Screen, SectionTitle } from '@/components/ui';
+import { ReminderSettings } from '@/components/ReminderSettings';
 import { useAuth } from '@/lib/auth';
 import { importHealthExport } from '@/lib/health';
 import { confirm, isWeb, pickFile, shareOrDownload } from '@/lib/platform';
@@ -89,8 +90,12 @@ export default function Settings() {
         <Button label="Progress photos" icon="images-outline" variant="ghost" onPress={() => router.push('/photos')} />
       </Card>
 
+      <SectionTitle>Reminders</SectionTitle>
+      <ReminderSettings userId={guest ? null : session?.user.id ?? null} />
+
       <SectionTitle>Tools</SectionTitle>
       <Card style={{ gap: 10 }}>
+        <Button label="Friends" icon="people-outline" variant="ghost" onPress={() => router.push('/friends')} />
         <Button label="Weekly plan" icon="calendar-outline" variant="ghost" onPress={() => router.push('/planner')} />
         <Button label="Plate calculator" icon="disc-outline" variant="ghost" onPress={() => router.push('/plates')} />
       </Card>

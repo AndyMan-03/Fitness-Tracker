@@ -40,8 +40,9 @@ export function InstallPrompt({ dismissible }: { dismissible?: boolean }) {
           <Text style={step}>Open this page in Safari first: copy the link, paste it into Safari, then tap Add to Home Screen again.</Text>
         ) : platform === 'ios-safari' ? (
           <View style={{ gap: 2 }}>
-            <Text style={step}>1. Tap Share (the square with an arrow) in Safari’s toolbar. On newer iOS, tap ••• first.</Text>
-            <Text style={step}>2. Scroll down and tap Add to Home Screen.</Text>
+            <Text style={step}>1. Tap ••• in Safari’s toolbar. On older iOS, skip this step.</Text>
+            <Text style={step}>2. Tap Share (the square with an arrow).</Text>
+            <Text style={step}>3. Scroll down and tap Add to Home Screen.</Text>
             <Text style={step}>3. Tap Add, then open Fitness Tracker from its new icon.</Text>
           </View>
         ) : (
