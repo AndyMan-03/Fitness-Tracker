@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { ActivityRings, WeekChart } from '@/components/charts';
+import { WeekChart } from '@/components/charts';
 import { Button, Card, CardHeader, Empty, Screen, SectionTitle, WorkoutRow, s } from '@/components/ui';
 import { InstallPrompt } from '@/components/InstallPrompt';
 import { focusIcon, photoUri } from '@/components/library';
@@ -23,20 +23,6 @@ function greeting(workouts: Workout[], weekCount: number, name: string) {
   if (weekCount >= 3) return `${part}. ${weekCount} sessions this week. You're on fire.`;
   if (daysSince >= 4) return `${part}. It's been ${daysSince} days — time to get back under the bar.`;
   return `${part}. A little progress adds up. Keep showing up.`;
-}
-
-/** Weekly ring goals: 150 minutes is the common health guideline; a full streak ring is a week of daily training. */
-const GOALS = { minutes: 150, workouts: 4, streak: 7 };
-
-function RingLabel({ label, value, goal, unit, color }: { label: string; value: number; goal: number; unit: string; color: string }) {
-  return (
-    <View>
-      <Text style={{ color: colors.text, fontSize: 15, fontWeight: '600' }}>{label}</Text>
-      <Text style={{ color, fontSize: 22, fontWeight: '700', ...mono }}>
-        {value}/{goal}<Text style={{ fontSize: 14, fontWeight: '700' }}> {unit}</Text>
-      </Text>
-    </View>
-  );
 }
 
 function BigNumber({ title, value, unit, foot, color }: { title: string; value: string; unit?: string; foot: string; color: string }) {
@@ -117,21 +103,10 @@ export default function Overview() {
         </View>
       )}
 
-      <Card style={{ padding: 0 }}>
-        <CardHeader title="Activity Rings" />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20, padding: 16 }}>
-          <ActivityRings size={150} rings={[
-            { pct: weekMinutes / GOALS.minutes, color: colors.move },
-            { pct: thisWeek.length / GOALS.workouts, color: colors.lime },
-            { pct: streak / GOALS.streak, color: colors.stand },
-          ]} />
-          <View style={{ flex: 1, gap: 8 }}>
-            <RingLabel label="Minutes" value={weekMinutes} goal={GOALS.minutes} unit="MIN" color={colors.move} />
-            <RingLabel label="Workouts" value={thisWeek.length} goal={GOALS.workouts} unit="WEEK" color={colors.lime} />
-            <RingLabel label="Streak" value={streak} goal={GOALS.streak} unit="DAYS" color={colors.stand} />
-          </View>
-        </View>
-      </Card>
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <BigNumber title="Workouts" foot="This week" value={String(thisWeek.length)} color={colors.lime} />
+        <BigNumber title="Streak" foot="Days in a row" value={String(streak)} unit={streak === 1 ? 'DAY' : 'DAYS'} color={colors.stand} />
+      </View>
 
       <Card style={{ padding: 0 }}>
         <CardHeader title="This Week" onPress={() => router.push('/history')} />
@@ -146,7 +121,7 @@ export default function Overview() {
 
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <BigNumber title="Trained" foot="All time" value={fmt(totalHours, 1)} unit="HRS" color={colors.purple} />
-        <BigNumber title="Workouts" foot="All time" value={String(workouts.length)} color={colors.blue} />
+        <BigNumber title="Total" foot="All time workouts" value={String(workouts.length)} color={colors.blue} />
       </View>
 
       <SectionTitle right={<Text onPress={() => router.push('/library')} style={{ color: colors.lime, fontWeight: '600' }}>Library</Text>}>Quick start</SectionTitle>
