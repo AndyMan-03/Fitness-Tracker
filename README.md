@@ -1,4 +1,4 @@
-# Repwise workout tracker
+# Fitness Tracker (code name RepWise)
 
 A locally hosted workout journal. Log a session, add exercise sets, and update the entry later. Workout data is stored in a SQLite database on your computer. To revise your training, ask ChatGPT in this conversation, then edit the workout in Repwise and save the changes.
 

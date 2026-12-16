@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "RepWise",
+    "name": "Fitness Tracker",
     "slug": "repwise",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -26,8 +26,8 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single",
-      "name": "RepWise",
-      "shortName": "RepWise",
+      "name": "Fitness Tracker",
+      "shortName": "Fitness Tracker",
       "backgroundColor": "#11130f",
       "themeColor": "#11130f",
       "display": "standalone"

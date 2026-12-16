@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Sparkline } from '@/components/charts';
 import { Button, Card, CardHeader } from '@/components/ui';
-import { ageFrom, bmi, formatHeight, fromKg } from '@/lib/profile';
+import { ageFrom, bmi, formatHeight, fromCm, fromKg, lengthUnit, measureTrend } from '@/lib/profile';
 import { fmt, parseDate } from '@/lib/stats';
 import { useStore } from '@/lib/store';
 import { colors, mono } from '@/lib/theme';
@@ -17,7 +17,8 @@ export function ProfileCard() {
   const first = weights[0];
   const open = () => router.push('/profile');
 
-  if (!latest && !heightCm && !birthYear) {
+  const waist = measureTrend(profile.measurements, 'waist'), fat = measureTrend(profile.measurements, 'bodyFat');
+  if (!latest && !heightCm && !birthYear && !waist && !fat) {
     return (
       <Card style={{ padding: 0 }}>
         <CardHeader title="Profile" onPress={open} />
@@ -34,6 +35,8 @@ export function ProfileCard() {
     ['Height', formatHeight(heightCm, unit)],
     ['Age', ageFrom(birthYear)?.toString() ?? null],
     ['BMI', bmi(heightCm, latest?.kg)?.toFixed(1) ?? null],
+    ['Waist', waist ? `${fmt(fromCm(waist.value, unit), 1)} ${lengthUnit(unit)}` : null],
+    ['Body fat', fat ? `${fmt(fat.value, 1)}%` : null],
   ].filter((x): x is [string, string] => !!x[1]);
 
   return (
@@ -55,9 +58,9 @@ export function ProfileCard() {
           <Sparkline values={weights.slice(-30).map((w) => w.kg)} color={colors.orange} />
         </View>
         {extras.length ? (
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {extras.map(([label, value]) => (
-              <View key={label} style={{ flex: 1, backgroundColor: colors.panel2, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 }}>
+              <View key={label} style={{ flexGrow: 1, flexBasis: '30%', backgroundColor: colors.panel2, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 }}>
                 <Text style={{ color: colors.muted, fontSize: 12 }}>{label}</Text>
                 <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700', ...mono }}>{value}</Text>
               </View>

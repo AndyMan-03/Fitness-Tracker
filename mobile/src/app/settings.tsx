@@ -56,7 +56,7 @@ export default function Settings() {
       const n = restoreBackup(data);
       celebrate(`Restored ${n} workouts.`);
     } catch (e) {
-      celebrate((e as Error).message || 'That file is not a RepWise backup.');
+      celebrate((e as Error).message || 'That file is not a Fitness Tracker backup.');
     }
   };
 
@@ -114,7 +114,7 @@ export default function Settings() {
         </Text>
         {healthCount ? (
           <Button label="Remove imported workouts" variant="danger" icon="trash-outline"
-            onPress={async () => (await confirm('Remove imports?', `Delete the ${healthCount} workouts imported from Apple Health? Workouts you logged in RepWise stay.`, 'Remove')) && removeHealthWorkouts()} />
+            onPress={async () => (await confirm('Remove imports?', `Delete the ${healthCount} workouts imported from Apple Health? Workouts you logged in Fitness Tracker stay.`, 'Remove')) && removeHealthWorkouts()} />
         ) : null}
       </Card>
 
@@ -136,7 +136,7 @@ export default function Settings() {
         </View>
       </Card>
 
-      <Text style={{ color: colors.dim, fontSize: 12, textAlign: 'center', marginTop: 8 }}>RepWise · {workouts.length} workouts</Text>
+      <Text style={{ color: colors.dim, fontSize: 12, textAlign: 'center', marginTop: 8 }}>Fitness Tracker · {workouts.length} workouts</Text>
     </Screen>
   );
 }

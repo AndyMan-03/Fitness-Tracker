@@ -35,7 +35,7 @@ export function AuthScreen() {
   };
 
   return (
-    <Screen title="RepWise" subtitle={mode === 'in' ? 'Welcome back. Sign in to see your workouts.' : 'Create your account. Your workouts are private to you.'}>
+    <Screen title="Fitness Tracker" subtitle={mode === 'in' ? 'Welcome back. Sign in to see your workouts.' : 'Create your account. Your workouts are private to you.'}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip label="Sign in" active={mode === 'in'} onPress={() => { setMode('in'); setMessage(null); }} />
         <Chip label="Create account" active={mode === 'up'} onPress={() => { setMode('up'); setMessage(null); }} />

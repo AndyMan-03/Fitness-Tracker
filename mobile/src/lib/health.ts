@@ -42,7 +42,7 @@ function km(value: string | undefined, unit: string | undefined): number | undef
   return n;
 }
 
-/** Turns one `<Workout …>…</Workout>` element from export.xml into a RepWise workout. */
+/** Turns one `<Workout …>…</Workout>` element from export.xml into a Fitness Tracker workout. */
 export function parseWorkoutElement(xml: string): Workout | null {
   const open = xml.match(/^<Workout\b[^>]*>/)?.[0];
   if (!open) return null;

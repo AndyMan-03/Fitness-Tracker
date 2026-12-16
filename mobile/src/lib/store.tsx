@@ -275,7 +275,7 @@ function useStoreValue(userId: string | null) {
 
   const deleteWorkout = useCallback((id: string) => { persistWorkouts(workoutsRef.current.filter((w) => w.id !== id)); }, [persistWorkouts]);
 
-  /** Adds Apple Health workouts that aren't already in RepWise. Returns how many were new. */
+  /** Adds Apple Health workouts that aren't already in Fitness Tracker. Returns how many were new. */
   const importWorkouts = useCallback(
     (incoming: Workout[]) => {
       const known = new Set(workoutsRef.current.map((w) => w.healthId).filter(Boolean));
@@ -291,7 +291,7 @@ function useStoreValue(userId: string | null) {
 
   const restoreBackup = useCallback(
     (data: { workouts?: unknown; settings?: unknown; profile?: unknown; plans?: unknown; schedule?: unknown }) => {
-      if (!Array.isArray(data.workouts)) throw new Error('That file is not a RepWise backup.');
+      if (!Array.isArray(data.workouts)) throw new Error('That file is not a Fitness Tracker backup.');
       const valid = (data.workouts as Workout[]).filter((w) => w && typeof w.id === 'string' && typeof w.performedOn === 'string' && Array.isArray(w.sets));
       persistWorkouts(valid);
       if (data.settings && typeof data.settings === 'object') updateSettings(data.settings as Partial<Settings>);

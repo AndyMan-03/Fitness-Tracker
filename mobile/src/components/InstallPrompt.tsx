@@ -31,7 +31,7 @@ export function InstallPrompt({ dismissible }: { dismissible?: boolean }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Ionicons name="phone-portrait-outline" size={22} color={colors.lime} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>Add RepWise to your Home Screen</Text>
+          <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>Add Fitness Tracker to your Home Screen</Text>
           <Text style={{ color: colors.muted, fontSize: 13 }}>Opens full screen like an app and works offline.</Text>
         </View>
       </View>
@@ -42,7 +42,7 @@ export function InstallPrompt({ dismissible }: { dismissible?: boolean }) {
           <View style={{ gap: 2 }}>
             <Text style={step}>1. Tap Share (the square with an arrow) in Safari’s toolbar. On newer iOS, tap ••• first.</Text>
             <Text style={step}>2. Scroll down and tap Add to Home Screen.</Text>
-            <Text style={step}>3. Tap Add, then open RepWise from its new icon.</Text>
+            <Text style={step}>3. Tap Add, then open Fitness Tracker from its new icon.</Text>
           </View>
         ) : (
           <Text style={step}>Open your browser’s menu and choose Install app or Add to Home Screen.</Text>
