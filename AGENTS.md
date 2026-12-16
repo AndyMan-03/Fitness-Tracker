@@ -45,6 +45,7 @@ Offline edits queue up and sync later. Deleted workouts become rows with `delete
 | `src/lib/health.ts` | Apple Health `export.zip`/`export.xml` import (no live HealthKit, it's a web app) |
 | `src/lib/theme.ts` | Colors and fonts |
 | `src/data/library.ts` | Workout library data. **Generated** by `scripts/import-library.mjs`; don't hand-edit |
+| `src/data/photos.ts`, `public/library/photos/` | Exercise photos (start/finish) from the public-domain [free-exercise-db](https://github.com/yuhonas/free-exercise-db). **Generated** by `scripts/import-photos.mjs` from the id map in `scripts/exercise-photos.json`; exercises not in the map show their drawn card |
 | `public/` | `index.html`, `manifest.json`, icons, `sw.js` (offline support), library images |
 | `scripts/postbuild-web.mjs` | Fills the service worker's precache list after a build |
 

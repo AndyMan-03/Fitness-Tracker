@@ -27,7 +27,7 @@ export default function ExerciseScreen() {
 
   return (
     <Screen back title={ex.name} subtitle={ex.muscles.map(pretty).join(' · ')}>
-      <ExerciseArt image={ex.image} label={`${ex.name} illustration`} />
+      <ExerciseArt id={ex.id} image={ex.image} label={ex.name} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Pill icon="body-outline" label={pretty(ex.category)} />
         <Pill icon="barbell-outline" label={pretty(ex.equipment)} />

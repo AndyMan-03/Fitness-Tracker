@@ -4,13 +4,36 @@ import { Image, Pressable, Text, View, type StyleProp, type ViewStyle } from 're
 import type { IconName } from '@/components/ui';
 import { equipmentSummary, exerciseById, pretty, type LibraryExercise, type LibraryPlan } from '@/lib/library';
 import { colors } from '@/lib/theme';
+import { PHOTO_IDS } from '@/data/photos';
 
 const BASE = process.env.EXPO_BASE_URL ?? '';
 const CARD_W = 640, CARD_H = 420;
 // The part of each exercise card that holds the figure (drops the baked-in caption).
 const CROP = { x: 170, y: 40, w: 300, h: 256 };
 
-export function ExerciseArt({ image, label, width, style }: { image: string; label: string; width?: number; style?: StyleProp<ViewStyle> }) {
+const PHOTO_ASPECT = 850 / 569;
+
+export function ExerciseArt({ id, image, label, width, style }: { id: string; image: string; label: string; width?: number; style?: StyleProp<ViewStyle> }) {
+  const photo = (frame: number) => ({ uri: `${BASE}/library/photos/${id}-${frame}.jpg` });
+  if (PHOTO_IDS.has(id)) {
+    if (!width) {
+      return (
+        <View style={[{ flexDirection: 'row', gap: 8 }, style]}>
+          {[0, 1].map((frame) => (
+            <View key={frame} style={{ flex: 1, gap: 6 }}>
+              <Image source={photo(frame)} accessibilityLabel={`${label}, ${frame ? 'finish' : 'start'}`} resizeMode="cover"
+                style={{ width: '100%', aspectRatio: PHOTO_ASPECT, borderRadius: 14, backgroundColor: colors.panel2 }} />
+              <Text style={{ color: colors.dim, fontSize: 12, fontWeight: '600', textAlign: 'center' }}>{frame ? 'Finish' : 'Start'}</Text>
+            </View>
+          ))}
+        </View>
+      );
+    }
+    return (
+      <Image source={photo(1)} accessibilityLabel={label} resizeMode="cover"
+        style={[{ width, height: CROP.h * (width / CROP.w), borderRadius: 12, backgroundColor: colors.panel2 }, style as object]} />
+    );
+  }
   const source = { uri: `${BASE}/${image}` };
   if (!width) {
     return <Image source={source} accessibilityLabel={label} style={[{ width: '100%', aspectRatio: CARD_W / CARD_H, borderRadius: 18 }, style as object]} />;
@@ -33,7 +56,7 @@ export function PlanCard({ plan, timesDone }: { plan: LibraryPlan; timesDone?: n
   return (
     <Pressable onPress={() => router.push(`/plan/${plan.id}`)} accessibilityRole="button" accessibilityLabel={plan.name}
       style={({ pressed }) => [card, pressed && { opacity: 0.8 }]}>
-      {first ? <ExerciseArt image={first.image} label={first.name} width={96} /> : null}
+      {first ? <ExerciseArt id={first.id} image={first.image} label={first.name} width={96} /> : null}
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={title} numberOfLines={1}>{plan.name}</Text>
         <Text style={sub}>{pretty(plan.level)} · {plan.minutes} min · {plan.blocks.length} exercises</Text>
@@ -52,7 +75,7 @@ export function ExerciseCard({ exercise }: { exercise: LibraryExercise }) {
   return (
     <Pressable onPress={() => router.push(`/exercise/${exercise.id}`)} accessibilityRole="button" accessibilityLabel={exercise.name}
       style={({ pressed }) => [card, pressed && { opacity: 0.8 }]}>
-      <ExerciseArt image={exercise.image} label={exercise.name} width={80} />
+      <ExerciseArt id={exercise.id} image={exercise.image} label={exercise.name} width={80} />
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={title} numberOfLines={1}>{exercise.name}</Text>
         <Text style={sub} numberOfLines={1}>{exercise.muscles.map(pretty).join(' · ')}</Text>

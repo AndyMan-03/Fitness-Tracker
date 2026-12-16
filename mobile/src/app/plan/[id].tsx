@@ -48,7 +48,7 @@ export default function PlanScreen() {
           return (
             <Pressable key={`${b.exerciseId}-${i}`} onPress={() => router.push(`/exercise/${ex.id}`)} accessibilityRole="button" accessibilityLabel={ex.name}
               style={[s.row, i < plan.blocks.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.line }]}>
-              <ExerciseArt image={ex.image} label={ex.name} width={84} />
+              <ExerciseArt id={ex.id} image={ex.image} label={ex.name} width={84} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={s.rowTitle} numberOfLines={1}>{ex.name}</Text>
                 <Text style={s.rowSub}>{b.sets} × {b.target} · {b.rest}s rest</Text>
