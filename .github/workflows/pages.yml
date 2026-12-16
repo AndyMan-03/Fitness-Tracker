@@ -36,7 +36,7 @@ jobs:
         env:
           # Public by design: row level security protects each user's data.
           EXPO_PUBLIC_SUPABASE_URL: https://wfqsfrgdcfetrcemipql.supabase.co
-          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_o7Ltq9Vor6oyjpURY_v_qw_egIVFlyF
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_fOYEU6kUxjR1TEs4zCuMCQ_hwLumWjN
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

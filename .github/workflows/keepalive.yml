@@ -11,5 +11,5 @@ jobs:
     steps:
       - run: >
           curl -fsS -X POST "https://wfqsfrgdcfetrcemipql.supabase.co/rest/v1/rpc/ping"
-          -H "apikey: sb_publishable_o7Ltq9Vor6oyjpURY_v_qw_egIVFlyF"
+          -H "apikey: sb_publishable_fOYEU6kUxjR1TEs4zCuMCQ_hwLumWjN"
           -H "Content-Type: application/json" -d '{}'
