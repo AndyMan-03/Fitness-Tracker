@@ -122,8 +122,6 @@ function renderOverview() {
   $('#streak').textContent = weekStreak();
   $('#total-count').textContent = workouts.length;
   $('#total-hours').textContent = fmt(workouts.reduce((n, w) => n + Number(w.duration || 0), 0) / 60, 1);
-  const monthAgo = localISODate(new Date(Date.now() - 30 * DAY));
-  $('#month-volume').textContent = compact(workouts.filter(w => w.performed_on > monthAgo).reduce((n, w) => n + volumeOf(w), 0));
   $('#recent-list').innerHTML = workouts.slice(0, 4).map(workoutRow).join('');
   $('#recent-empty').style.display = workouts.length ? 'none' : 'block';
   const last = workouts[0];

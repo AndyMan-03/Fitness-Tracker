@@ -15,7 +15,7 @@ button,input,textarea{font-family:inherit}
 .unit-toggle button.active{background:#2b3521;color:var(--lime)}
 
 /* Stats */
-.stats-grid{grid-template-columns:repeat(4,1fr)}
+.stats-grid{grid-template-columns:repeat(3,1fr)}
 
 /* Activity chart */
 .activity-panel{margin-top:16px}
@@ -83,7 +83,6 @@ button,input,textarea{font-family:inherit}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media(max-width:950px){
-  .stats-grid{grid-template-columns:repeat(2,1fr)}
   .progress-layout{grid-template-columns:1fr}
   .exercise-list{max-height:260px}
 }
