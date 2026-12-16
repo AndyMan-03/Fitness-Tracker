@@ -1,9 +1,60 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { ComponentProps } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Polygon, Stop, Text as SvgText } from 'react-native-svg';
 import { colors } from '@/lib/theme';
 import { compact, DAY, localISODate, parseDate, type DayTotal, type Workout } from '@/lib/stats';
 
-export function WeekChart({ days }: { days: DayTotal[] }) {
+/** Apple Fitness-style concentric rings, outermost first. `pct` is 0–1 (or more, which shows a full ring). */
+export function ActivityRings({ rings, size = 150 }: { rings: { pct: number; color: string }[]; size?: number }) {
+  const stroke = size * 0.12, gap = 2.5;
+  return (
+    <Svg width={size} height={size}>
+      {rings.map((ring, i) => {
+        const r = size / 2 - stroke / 2 - i * (stroke + gap);
+        const circ = 2 * Math.PI * r, pct = Math.max(0, Math.min(1, ring.pct));
+        return [
+          <Circle key={`t${i}`} cx={size / 2} cy={size / 2} r={r} stroke={ring.color} strokeOpacity={0.22} strokeWidth={stroke} fill="none" />,
+          pct > 0 ? (
+            <Circle key={`p${i}`} cx={size / 2} cy={size / 2} r={r} stroke={ring.color} strokeWidth={stroke} fill="none" strokeLinecap="round"
+              strokeDasharray={`${Math.max(0.001, circ * pct - (pct < 1 ? 0 : 0.01))} ${circ}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+          ) : null,
+        ];
+      })}
+    </Svg>
+  );
+}
+
+/** Hexagonal award medal: gold when unlocked, graphite when locked. */
+export function Medal({ icon, unlocked, size = 84 }: { icon: ComponentProps<typeof Ionicons>['name']; unlocked: boolean; size?: number }) {
+  const hex = (r: number) => Array.from({ length: 6 }, (_, i) => {
+    const a = (Math.PI / 3) * i - Math.PI / 2;
+    return `${(size / 2 + r * Math.cos(a)).toFixed(1)},${(size / 2 + r * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+  const id = unlocked ? 'gold' : 'iron';
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id={`${id}Edge`} x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={unlocked ? '#ffe9a8' : '#5a5a5e'} />
+            <Stop offset="0.5" stopColor={unlocked ? '#d9a33a' : '#3a3a3c'} />
+            <Stop offset="1" stopColor={unlocked ? '#fff2c4' : '#5a5a5e'} />
+          </LinearGradient>
+          <LinearGradient id={`${id}Face`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={unlocked ? '#ffb340' : '#2c2c2e'} />
+            <Stop offset="1" stopColor={unlocked ? '#e8590c' : '#1c1c1e'} />
+          </LinearGradient>
+        </Defs>
+        <Polygon points={hex(size / 2 - 1)} fill={`url(#${id}Edge)`} />
+        <Polygon points={hex(size / 2 - 7)} fill={`url(#${id}Face)`} />
+      </Svg>
+      <Ionicons name={icon} size={size * 0.38} color={unlocked ? '#fff8e6' : '#6c6c70'} />
+    </View>
+  );
+}
+
+export function WeekChart({ days, color = colors.lime }: { days: DayTotal[]; color?: string }) {
   const today = localISODate();
   const max = Math.max(60, ...days.map((d) => d.minutes));
   return (
@@ -15,9 +66,9 @@ export function WeekChart({ days }: { days: DayTotal[] }) {
           <View key={d.iso} style={[c.col, d.iso > today && { opacity: 0.45 }]}>
             <Text style={c.count}>{d.minutes ? `${d.minutes}m` : d.count ? '✓' : ''}</Text>
             <View style={c.track}>
-              <View style={[c.bar, { height: `${height}%` }, isToday && { backgroundColor: colors.lime }]} />
+              <View style={[c.bar, { height: `${height}%`, backgroundColor: color, opacity: isToday ? 1 : 0.75 }]} />
             </View>
-            <Text style={[c.day, isToday && { color: colors.lime }]}>{isToday ? 'Today' : d.date.toLocaleDateString(undefined, { weekday: 'short' })}</Text>
+            <Text style={[c.day, isToday && { color }]}>{isToday ? 'Today' : d.date.toLocaleDateString(undefined, { weekday: 'short' })}</Text>
           </View>
         );
       })}
@@ -81,7 +132,7 @@ export function LevelRing({ pct, level, size = 96 }: { pct: number; level: numbe
   );
 }
 
-const HEAT = ['#20241d', '#3a4a26', '#5d7a33', '#8fbf45', colors.lime];
+const HEAT = ['#1f1f22', '#2f4a14', '#4f7a1c', '#82c22e', colors.lime];
 
 export function Heatmap({ workouts }: { workouts: Workout[] }) {
   const minutes = new Map<string, number>();
@@ -116,7 +167,7 @@ const c = StyleSheet.create({
   week: { flexDirection: 'row', gap: 8, height: 150 },
   col: { flex: 1, alignItems: 'center', gap: 6 },
   count: { color: colors.muted, fontSize: 10, fontWeight: '700', height: 14 },
-  track: { flex: 1, width: '100%', maxWidth: 36, justifyContent: 'flex-end', backgroundColor: '#1c2019', borderRadius: 8, overflow: 'hidden' },
-  bar: { width: '100%', backgroundColor: colors.limeDark, borderRadius: 8 },
+  track: { flex: 1, width: '100%', maxWidth: 14, justifyContent: 'flex-end', borderBottomWidth: 1, borderBottomColor: colors.line, borderStyle: 'dotted' },
+  bar: { width: '100%', borderRadius: 7 },
   day: { color: colors.muted, fontSize: 11, fontWeight: '600' },
 });

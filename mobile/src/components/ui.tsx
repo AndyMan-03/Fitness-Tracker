@@ -13,7 +13,7 @@ export function goBack() {
   else router.replace('/');
 }
 
-export function Screen({ title, subtitle, right, back, children }: { title: string; subtitle?: string; right?: ReactNode; back?: boolean; children: ReactNode }) {
+export function Screen({ title, eyebrow, subtitle, right, back, children }: { title: string; eyebrow?: string; subtitle?: string; right?: ReactNode; back?: boolean; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView style={s.screen} contentContainerStyle={[s.screenContent, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40 }]} keyboardShouldPersistTaps="handled">
@@ -25,6 +25,7 @@ export function Screen({ title, subtitle, right, back, children }: { title: stri
       ) : null}
       <View style={s.header}>
         <View style={{ flex: 1 }}>
+          {eyebrow ? <Text style={s.eyebrow}>{eyebrow}</Text> : null}
           <Text style={s.title}>{title}</Text>
           {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
         </View>
@@ -37,6 +38,17 @@ export function Screen({ title, subtitle, right, back, children }: { title: stri
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[s.card, style]}>{children}</View>;
+}
+
+/** Apple-style card heading with a hairline under it; put it first inside a `Card` with `padding: 0`. */
+export function CardHeader({ title, right, onPress }: { title: string; right?: ReactNode; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} style={s.cardHeader} accessibilityRole={onPress ? 'button' : undefined}>
+      <Text style={s.cardHeaderText}>{title}</Text>
+      {right}
+      {onPress ? <Ionicons name="chevron-forward" size={18} color={colors.lime} /> : null}
+    </Pressable>
+  );
 }
 
 export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
@@ -155,31 +167,34 @@ export const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   screenContent: { paddingHorizontal: 16, paddingBottom: 40, gap: 14, maxWidth: 640, width: '100%', alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
-  title: { color: colors.text, fontSize: 30, fontWeight: '800', letterSpacing: -0.8 },
+  eyebrow: { color: colors.muted, fontSize: 13, fontWeight: '600', letterSpacing: 0.4, marginBottom: 2 },
+  title: { color: colors.text, fontSize: 34, fontWeight: '800', letterSpacing: -0.6 },
   subtitle: { color: colors.muted, fontSize: 14, marginTop: 4, lineHeight: 20 },
-  card: { backgroundColor: colors.panel, borderRadius: 18, borderWidth: 1, borderColor: colors.line, padding: 16 },
+  card: { backgroundColor: colors.panel, borderRadius: 20, borderWidth: 1, borderColor: 'transparent', padding: 16 },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  cardHeaderText: { flex: 1, color: colors.text, fontSize: 17, fontWeight: '700' },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 },
-  section: { color: colors.text, fontSize: 18, fontWeight: '700' },
+  section: { color: colors.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 13, paddingHorizontal: 16, borderRadius: 14 },
   primary: { backgroundColor: colors.lime },
-  ghost: { backgroundColor: colors.panel2, borderWidth: 1, borderColor: colors.line },
+  ghost: { backgroundColor: colors.panel2 },
   quiet: { backgroundColor: 'transparent' },
-  danger: { backgroundColor: '#2a1a17', borderWidth: 1, borderColor: '#4a2a24' },
+  danger: { backgroundColor: '#2c1514' },
   buttonText: { fontSize: 15, fontWeight: '700' },
-  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.panel2, borderWidth: 1, borderColor: colors.line },
+  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.panel },
   chipActive: { backgroundColor: colors.lime, borderColor: colors.lime },
   chipText: { color: colors.text, fontSize: 13, fontWeight: '600' },
   label: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6, marginBottom: 6, textTransform: 'uppercase' },
-  input: { backgroundColor: colors.panel2, borderWidth: 1, borderColor: colors.line, borderRadius: 12, color: colors.text, fontSize: 16, paddingHorizontal: 12, paddingVertical: 11 },
+  input: { backgroundColor: colors.panel2, borderWidth: 1, borderColor: colors.panel2, borderRadius: 12, color: colors.text, fontSize: 16, paddingHorizontal: 12, paddingVertical: 11 },
   stat: { flex: 1, padding: 12, gap: 4 },
   statLabel: { color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
-  statValue: { color: colors.text, fontSize: 26, fontWeight: '800', ...mono },
+  statValue: { color: colors.text, fontSize: 28, fontWeight: '700', ...mono },
   statUnit: { color: colors.muted, fontSize: 13, fontWeight: '600' },
   statFoot: { color: colors.dim, fontSize: 11 },
   empty: { alignItems: 'center', padding: 28, gap: 6 },
   emptyTitle: { color: colors.text, fontSize: 16, fontWeight: '700', marginTop: 6 },
   emptyText: { color: colors.muted, fontSize: 14, textAlign: 'center', lineHeight: 20 },
-  rowWrap: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  rowWrap: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   rowIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.limeBg, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { color: colors.text, fontSize: 15, fontWeight: '700', flexShrink: 1 },

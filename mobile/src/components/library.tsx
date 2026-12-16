@@ -7,6 +7,8 @@ import { colors } from '@/lib/theme';
 import { PHOTO_IDS } from '@/data/photos';
 
 const BASE = process.env.EXPO_BASE_URL ?? '';
+/** URL of an exercise photo: frame 0 is the start position, 1 the finish. */
+export const photoUri = (id: string, frame: 0 | 1 = 1) => `${BASE}/library/photos/${id}-${frame}.jpg`;
 const CARD_W = 640, CARD_H = 420;
 // The part of each exercise card that holds the figure (drops the baked-in caption).
 const CROP = { x: 170, y: 40, w: 300, h: 256 };
@@ -89,13 +91,13 @@ export function ExerciseCard({ exercise }: { exercise: LibraryExercise }) {
 
 export function Pill({ label, icon }: { label: string; icon?: IconName }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.panel2, borderWidth: 1, borderColor: colors.line }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.panel }}>
       {icon ? <Ionicons name={icon} size={13} color={colors.lime} /> : null}
       <Text style={{ color: colors.text, fontSize: 13, fontWeight: '600' }}>{label}</Text>
     </View>
   );
 }
 
-const card = { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 18, backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.line } as const;
+const card = { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 20, backgroundColor: colors.panel } as const;
 const title = { color: colors.text, fontSize: 15, fontWeight: '700' } as const;
 const sub = { color: colors.muted, fontSize: 12 } as const;

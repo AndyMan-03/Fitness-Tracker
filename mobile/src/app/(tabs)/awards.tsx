@@ -1,9 +1,15 @@
 import { Text, View } from 'react-native';
-import { Heatmap, LevelRing } from '@/components/charts';
-import { Card, Screen, SectionTitle } from '@/components/ui';
+import { Heatmap, LevelRing, Medal } from '@/components/charts';
+import { Card, CardHeader, Screen, SectionTitle, type IconName } from '@/components/ui';
 import { useStore } from '@/lib/store';
 import { ACHIEVEMENTS, compact, fmt } from '@/lib/stats';
 import { colors } from '@/lib/theme';
+
+const MEDAL_ICONS: Record<string, IconName> = {
+  first: 'flag', ten: 'barbell', quarter: 'fitness', century: 'ribbon', streak3: 'flame', streak8: 'flash',
+  pr1: 'trophy', pr10: 'medal', hour: 'stopwatch', tenk: 'barbell-outline', ton: 'rocket', variety: 'apps',
+  sets500: 'layers', weekend: 'sunny',
+};
 
 export default function Awards() {
   const { snapshot, workouts } = useStore();
@@ -29,27 +35,23 @@ export default function Awards() {
         ))}
       </View>
 
-      <SectionTitle>Badges</SectionTitle>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {ACHIEVEMENTS.map((a) => {
-          const v = a.value(totals), done = v >= a.goal;
-          return (
-            <Card key={a.id} style={{ flexBasis: '47%', flexGrow: 1, gap: 6, opacity: done ? 1 : 0.6, borderColor: done ? colors.limeDark : colors.line }}>
-              <Text style={{ fontSize: 28 }}>{a.icon}</Text>
-              <Text style={{ color: colors.text, fontWeight: '700' }}>{a.name}</Text>
-              <Text style={{ color: colors.muted, fontSize: 12, minHeight: 32 }}>{a.desc}</Text>
-              {done ? <Text style={{ color: colors.lime, fontSize: 12, fontWeight: '700' }}>Unlocked</Text> : (
-                <View style={{ gap: 4 }}>
-                  <View style={{ height: 6, backgroundColor: colors.line, borderRadius: 3, overflow: 'hidden' }}>
-                    <View style={{ width: `${Math.min(100, (v / a.goal) * 100)}%`, height: '100%', backgroundColor: colors.limeDark }} />
-                  </View>
-                  <Text style={{ color: colors.dim, fontSize: 11 }}>{compact(Math.min(v, a.goal))} / {compact(a.goal)}</Text>
-                </View>
-              )}
-            </Card>
-          );
-        })}
-      </View>
+      <Card style={{ padding: 0 }}>
+        <CardHeader title="Badges" right={<Text style={{ color: colors.muted, fontSize: 13 }}>{unlocked.size} of {ACHIEVEMENTS.length}</Text>} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingVertical: 12 }}>
+          {ACHIEVEMENTS.map((a) => {
+            const v = a.value(totals), done = v >= a.goal;
+            return (
+              <View key={a.id} style={{ width: '33.33%', alignItems: 'center', paddingHorizontal: 6, paddingVertical: 10, gap: 4 }}>
+                <Medal icon={MEDAL_ICONS[a.id] ?? 'star'} unlocked={done} />
+                <Text style={{ color: done ? colors.text : colors.muted, fontWeight: '600', fontSize: 13, textAlign: 'center' }} numberOfLines={1}>{a.name}</Text>
+                <Text style={{ color: colors.dim, fontSize: 11, textAlign: 'center' }} numberOfLines={2}>
+                  {done ? a.desc : `${compact(Math.min(v, a.goal))} / ${compact(a.goal)}`}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      </Card>
 
       <SectionTitle>Last 6 months</SectionTitle>
       <Card><Heatmap workouts={workouts} /></Card>

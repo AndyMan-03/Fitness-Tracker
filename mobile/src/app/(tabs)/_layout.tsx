@@ -17,7 +17,7 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.lime,
         tabBarInactiveTintColor: colors.dim,
-        tabBarStyle: { backgroundColor: colors.panel, borderTopColor: colors.line, height: 60 + insets.bottom, paddingTop: 6, paddingBottom: insets.bottom + 4 },
+        tabBarStyle: { backgroundColor: 'rgba(18,18,20,0.94)', borderTopColor: '#2a2a2c', height: 60 + insets.bottom, paddingTop: 6, paddingBottom: insets.bottom + 4 },
         tabBarLabelStyle: { fontSize: 11, lineHeight: 15, fontWeight: '600', flexShrink: 0 },
         sceneStyle: { backgroundColor: colors.bg },
       }}
