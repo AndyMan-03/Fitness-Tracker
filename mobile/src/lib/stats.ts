@@ -120,6 +120,18 @@ export function buildExerciseStats(workouts: Workout[]): { stats: ExerciseStats[
   return { stats, prs };
 }
 
+export function dayStreak(workouts: Workout[], now: Date = new Date()): number {
+  const days = new Set(workouts.map((w) => w.performedOn));
+  const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (!days.has(localISODate(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  while (days.has(localISODate(cursor))) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
 export function weekStreak(workouts: Workout[], now: Date = new Date()): number {
   const weeks = new Set(workouts.map((w) => weekStart(parseDate(w.performedOn)).getTime()));
   let cursor = weekStart(now);

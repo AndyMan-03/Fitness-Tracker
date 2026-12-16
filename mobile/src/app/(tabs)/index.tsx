@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { planSets, suggestedPlans } from '@/lib/library';
 import { confirm } from '@/lib/platform';
 import { startingSets, useStartWorkout, useStore } from '@/lib/store';
-import { DAY, fmt, localISODate, parseDate, weekDays, weekStart, weekStreak, type Workout } from '@/lib/stats';
+import { DAY, fmt, localISODate, parseDate, weekDays, weekStart, dayStreak, type Workout } from '@/lib/stats';
 import { colors, mono } from '@/lib/theme';
 
 function greeting(workouts: Workout[], weekCount: number, name: string) {
@@ -42,6 +42,7 @@ export default function Overview() {
 
   const start = weekStart();
   const thisWeek = workouts.filter((w) => parseDate(w.performedOn) >= start);
+  const streak = dayStreak(workouts);
   const weekMinutes = thisWeek.reduce((n, w) => n + (w.duration || 0), 0);
   const totalHours = workouts.reduce((n, w) => n + (w.duration || 0), 0) / 60;
   const recentPrs = workouts.filter((w) => snapshot.prs.has(w.id)).slice(0, 3).flatMap((w) => snapshot.prs.get(w.id)!).slice(0, 4);
@@ -86,7 +87,7 @@ export default function Overview() {
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Stat label="This week" value={thisWeek.length} unit={thisWeek.length === 1 ? 'workout' : 'workouts'} foot={weekMinutes ? `${weekMinutes} min trained` : 'Keep building your rhythm'} />
-        <Stat label="Streak" value={weekStreak(workouts)} unit="wks" foot="Weeks in a row" />
+        <Stat label="Streak" value={streak} unit={streak === 1 ? 'day' : 'days'} foot="Days in a row" />
         <Stat label="Trained" value={fmt(totalHours, 1)} unit="hrs" foot={`${workouts.length} workouts total`} />
       </View>
 

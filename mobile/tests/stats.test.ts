@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildExerciseStats, levelFor, progressSnapshot, validateWorkout, weekStreak, weekDays, activityName, type Workout } from '../src/lib/stats.ts';
+import { buildExerciseStats, levelFor, progressSnapshot, validateWorkout, weekStreak, dayStreak, weekDays, activityName, type Workout } from '../src/lib/stats.ts';
 
 let n = 0;
 const w = (performedOn: string, sets: [string, number, number][], extra: Partial<Workout> = {}): Workout => ({
@@ -30,6 +30,14 @@ test('week streak counts back from this or last week', () => {
   const list = [w('2026-12-08', []), w('2026-12-01', []), w('2026-11-24', []), w('2026-11-10', [])];
   assert.equal(weekStreak(list, now), 3);
   assert.equal(weekStreak([w('2026-12-15', []), ...list], now), 4);
+});
+
+test('day streak counts back from today or yesterday', () => {
+  const now = new Date(2026, 11, 16, 12);
+  const list = [w('2026-12-15', []), w('2026-12-14', []), w('2026-12-14', []), w('2026-12-13', []), w('2026-12-11', [])];
+  assert.equal(dayStreak(list, now), 3);
+  assert.equal(dayStreak([w('2026-12-16', []), ...list], now), 4);
+  assert.equal(dayStreak([w('2026-12-14', [])], now), 0);
 });
 
 test('weekDays returns Mon-Sun minutes', () => {
