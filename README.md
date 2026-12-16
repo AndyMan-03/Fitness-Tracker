@@ -48,7 +48,7 @@ Keep the PowerShell window open while using the app. Workout data is written to 
 
 ## iPhone app (`mobile/`)
 
-The main version: a free, installable web app at https://andyman-03.github.io/repwise/
+The main version: a free, installable web app at https://andyman-03.github.io/Fitness-Tracker/
 (on iPhone: open in Safari, tap Share → Add to Home Screen). Friends can create accounts; each person's
 workouts sync to their own account through Supabase and still work offline. Settings has Apple Health
 export import and backup/restore.

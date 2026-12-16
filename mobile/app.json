@@ -40,7 +40,7 @@
     "backgroundColor": "#11130f",
     "experiments": {
       "typedRoutes": true,
-      "baseUrl": "/repwise"
+      "baseUrl": "/Fitness-Tracker"
     }
   }
 }

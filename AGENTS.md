@@ -5,7 +5,7 @@ Read this before changing anything. The owner is not a developer; explain change
 ## What is live
 
 - **Phone app** (what people use): `mobile/`, an Expo + React Native Web app published as an installable web app
-  at https://andyman-03.github.io/repwise/ (iPhone: Safari → Share → Add to Home Screen).
+  at https://andyman-03.github.io/Fitness-Tracker/ (iPhone: Safari → Share → Add to Home Screen).
 - **Desktop app** (old, optional): `app.py`, `templates/`, `static/`. A Flask + SQLite app run locally. Not deployed.
 
 ## How publishing works
