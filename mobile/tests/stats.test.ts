@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildExerciseStats, levelFor, progressSnapshot, validateWorkout, weekStreak, dayStreak, weekDays, activityName, type Workout } from '../src/lib/stats.ts';
+import { buildExerciseStats, levelFor, progressSnapshot, validateWorkout, weekStreak, dayStreak, weekDays, monthGrid, activityName, type Workout } from '../src/lib/stats.ts';
 
 let n = 0;
 const w = (performedOn: string, sets: [string, number, number][], extra: Partial<Workout> = {}): Workout => ({
@@ -72,4 +72,12 @@ test('validation', () => {
 
 test('activityName', () => {
   assert.equal(activityName('highIntensityIntervalTraining'), 'High intensity interval training');
+});
+
+test('monthGrid pads to whole Monday-first weeks', () => {
+  const dec = monthGrid(2026, 11);
+  assert.equal(dec.length % 7, 0);
+  assert.deepEqual(dec.slice(0, 2), [null, '2026-12-01']);
+  assert.equal(dec.filter(Boolean).length, 31);
+  assert.equal(dec[dec.indexOf('2026-12-31') + 1], null);
 });

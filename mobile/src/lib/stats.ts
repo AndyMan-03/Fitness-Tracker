@@ -43,6 +43,16 @@ export function localISODate(d: Date = new Date()): string {
 export function parseDate(iso: string): Date {
   return new Date(`${iso}T12:00:00`);
 }
+/** Day cells for a month view, Monday first; `null` pads the first and last weeks. `month` is 0-based. */
+export function monthGrid(year: number, month: number): (string | null)[] {
+  const first = new Date(year, month, 1);
+  const days = new Date(year, month + 1, 0).getDate();
+  const cells: (string | null)[] = Array.from({ length: (first.getDay() + 6) % 7 }, () => null);
+  for (let d = 1; d <= days; d++) cells.push(localISODate(new Date(year, month, d)));
+  while (cells.length % 7) cells.push(null);
+  return cells;
+}
+
 export function weekStart(d: Date = new Date()): Date {
   const s = new Date(d);
   s.setHours(0, 0, 0, 0);
