@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11130f"><title>Repwise — Workout tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='edit.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">r</span><span>repwise<span class="brand-dot">.</span></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span>Overview</button>
+      <button class="nav-item" data-view="history"><span class="nav-icon">◷</span>Workout history</button>
+      <div class="sidebar-bottom"><div class="sidebar-rule"></div><div class="profile"><div class="avatar">A</div><div><b>My training</b><small>Personal workspace</small></div><span class="more">···</span></div></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></div><div class="top-right"><span class="local-badge"><i></i> Saved on this device</span><button class="top-avatar">A</button></div></header>
+      <section class="view active" id="overview-view">
+        <div class="page-heading"><div><div class="eyebrow">YOUR TRAINING, IN ONE PLACE</div><h1>Overview<span class="green-dot">.</span></h1><p class="subhead">A little progress adds up. Keep showing up.</p></div><button class="primary-btn" id="add-workout"><span>＋</span> Log workout</button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>WORKOUTS THIS WEEK</span><span class="stat-icon lime">▦</span></div><div class="stat-value" id="week-count">0</div><div class="stat-foot">Keep building your rhythm</div></article>
+          <article class="stat-card"><div class="stat-top"><span>SESSIONS TOTAL</span><span class="stat-icon">↗</span></div><div class="stat-value" id="total-count">0</div><div class="stat-foot">Every session counts</div></article>
+          <article class="stat-card"><div class="stat-top"><span>TIME TRAINED</span><span class="stat-icon">◷</span></div><div class="stat-value"><span id="total-hours">0</span><small> hrs</small></div><div class="stat-foot">Time invested in you</div></article>
+        </div>
+        <div class="content-grid">
+          <section class="panel recent-panel"><div class="panel-heading"><div><h2>Recent workouts</h2><p>Your latest training sessions</p></div><button class="text-btn" data-goto="history">View all <span>→</span></button></div><div id="recent-list" class="workout-list"></div><div class="empty-state" id="recent-empty"><div class="empty-icon">↗</div><b>Your first workout starts here</b><p>Log a session and your training history will appear here.</p><button class="outline-btn" id="empty-log">Log your first workout</button></div></section>
+          <section class="panel quick-panel"><div class="panel-heading"><div><h2>Quick start</h2><p>Pick a focus and get moving</p></div></div><div class="focus-list"><button class="focus-item" data-focus="Upper body"><span class="focus-icon orange">↗</span><span><b>Upper body</b><small>Push, pull &amp; arms</small></span><span class="focus-arrow">→</span></button><button class="focus-item" data-focus="Lower body"><span class="focus-icon purple">⌁</span><span><b>Lower body</b><small>Legs &amp; glutes</small></span><span class="focus-arrow">→</span></button><button class="focus-item" data-focus="Core & mobility"><span class="focus-icon blue">◉</span><span><b>Core &amp; mobility</b><small>Stability &amp; movement</small></span><span class="focus-arrow">→</span></button></div><div class="coach-callout"><div class="coach-spark">↗</div><div><b>Updating your routine?</b><p>Ask ChatGPT to revise it, then edit the workout here.</p></div></div></section>
+        </div>
+      </section>
+      <section class="view" id="history-view"><div class="page-heading"><div><div class="eyebrow">YOUR TRAINING LOG</div><h1>Workout history<span class="green-dot">.</span></h1><p class="subhead">A record of the work you’ve put in.</p></div><button class="primary-btn" data-open-modal><span>＋</span> Log workout</button></div><section class="panel history-panel"><div class="panel-heading"><div><h2>All sessions</h2><p id="history-caption">Your workouts, newest first</p></div></div><div id="history-list" class="workout-list"></div><div class="empty-state" id="history-empty"><div class="empty-icon">◷</div><b>No sessions logged yet</b><p>Your workouts will show up here once you log them.</p></div></section></section>
+      <footer class="footer">Made for consistency <span>·</span> Your data stays on this device</footer>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><div class="eyebrow">ADD TO YOUR LOG</div><h2 id="modal-title">Log a workout</h2></div><button class="close-modal" id="close-modal" aria-label="Close">×</button></div><form id="workout-form"><label>Workout name<input name="title" maxlength="80" placeholder="e.g. Full body strength" required></label><div class="two-fields"><label>Date<input name="performed_on" type="date" required></label><label>Duration <small>(minutes)</small><input name="duration" type="number" min="0" max="1440" placeholder="45"></label></div><div class="set-header"><span>EXERCISE SETS <small>(optional)</small></span><button type="button" class="text-btn" id="add-set">＋ Add set</button></div><div id="sets-container"></div><label>Notes <small>(optional)</small><textarea name="notes" rows="2" maxlength="500" placeholder="How did it feel? Anything to remember?"></textarea></label><div class="form-error" id="form-error"></div><div class="modal-actions"><button type="button" class="outline-btn" id="cancel-modal">Cancel</button><button type="submit" class="primary-btn">Save workout <span>→</span></button></div></form></section></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
